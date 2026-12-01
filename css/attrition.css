@@ -1,3 +1,8 @@
 .st-key-attrition-card-0 { --card-edge: #b8892b; --card-tint: #fbf5e8; }
 .st-key-attrition-card-1 { --card-edge: #1e4e8c; --card-tint: #eaf0f8; }
 .st-key-attrition-card-2 { --card-edge: #a23b3b; --card-tint: #f9ecec; }
+
+.st-key-attrition-details {
+    --st-dataframe-header-background-color: #1b2d81;
+    --st-dataframe-header-text-color: #ffffff;
+}

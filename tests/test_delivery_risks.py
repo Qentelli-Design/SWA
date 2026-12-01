@@ -74,6 +74,12 @@ render_project_delivery_status({str(self.path)!r})
         app = self.app()
         app.button(key="delivery_section_Risks").click().run()
         self.assertFalse(app.exception)
+        section_tabs = ("Active Releases", "Risks", "Governance")
+        self.assertEqual(
+            [app.button(key=f"delivery_section_{section}").label for section in section_tabs],
+            list(section_tabs),
+        )
+        self.assertEqual(app.button(key="delivery_section_Risks").proto.type, "primary")
         tiles = next(item.value for item in app.markdown if "class='rk-tiles'" in item.value)
         self.assertLess(tiles.index("Total risks"), tiles.index("With mitigation"))
         self.assertLess(tiles.index("With mitigation"), tiles.index("Teams affected"))
@@ -95,8 +101,7 @@ render_project_delivery_status({str(self.path)!r})
             ["Alpha", "Release 1", "<Blocked>", "High", "Retest"],
             ["Alpha", "Release 3", "Not provided", "Not provided", "Not provided"],
         ])
-        app.button(key="delivery_back").click().run()
-        self.assertEqual([button.label for button in app.button], ["Active Releases", "Risks", "Governance"])
+        self.assertFalse(any(button.key == "delivery_back" for button in app.button))
 
     def test_empty_and_missing_workbook_errors(self):
         self.write_workbook(empty=True)

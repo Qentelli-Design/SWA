@@ -1,8 +1,8 @@
         .delivery-title { color: #0b2540; font-size: 1.45rem !important; font-weight: 750; margin: 0.1rem 0 0.7rem; }
-        .dialog-product-title { color: #0b2540; font-size: 1rem; font-weight: 700; line-height: 1.15; margin: 0 0 0.35rem; }
-        [data-testid="stVerticalBlock"].st-key-delivery-landing { gap: 60px; }
-        .st-key-delivery-landing .delivery-landing-title { margin: 0; padding: 0; text-align: center; }
-
+        .release-details-heading { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0.3rem; line-height: 1.35; margin-bottom: 0.45rem; }
+        .release-details-title { color: #0b2540; font-size: 0.82rem !important; font-weight: 700; }
+        .release-details-note { color: #64748b; font-size: 0.75rem !important; font-weight: 400; }
+        .delivery-release-hint { color: #1d4f7f; font-size: 0.68rem !important; line-height: 1.2; margin: 0; }
         [class*="st-key-release-card-delivery-"] { background: #ffffff; border: 1px solid #d5dee6; border-top: 4px solid #1f4e79; border-radius: 8px; box-shadow: 0 1px 4px rgba(15, 37, 64, 0.07); min-height: 190px; padding: 0.6rem 0.75rem; transition: box-shadow 0.15s ease, transform 0.15s ease; }
         [class*="st-key-release-card-delivery-"]:hover { box-shadow: 0 6px 16px rgba(15, 37, 64, 0.14); transform: translateY(-2px); }
         .delivery-card-title { border-bottom: 1px solid #e6ebf0; color: #0b2540; font-size: 0.98rem; font-weight: 700; margin-bottom: 0.7rem; padding-bottom: 0.45rem; }
@@ -14,42 +14,303 @@
         .st-key-delivery-nav-active-releases { --card-edge: #b8892b; --card-tint: #fbf5e8; }
         .st-key-delivery-nav-risks { --card-edge: #a23b3b; --card-tint: #f9ecec; }
         .st-key-delivery-nav-governance { --card-edge: #1e4e8c; --card-tint: #eaf0f8; }
-        .st-key-delivery-navigation [data-testid="stButton"] button p { font-size: calc(0.92rem + 3px) !important; }
+        .st-key-delivery-navigation [data-testid="stButton"] button { min-height: 3.25rem; padding: 0.4rem 0.75rem; }
+        .st-key-delivery-navigation [data-testid="stButton"] button p { font-size: 0.9rem !important; letter-spacing: 0.02em; line-height: 1.2; }
         .st-key-delivery-risk-navigation button[kind], .st-key-delivery-portfolio-navigation button[kind] { border: 1px solid #d5dee6; border-top: 3px solid #1f4e79; border-radius: 8px; font-weight: 600; min-height: 60px; }
         .st-key-delivery-risk-navigation [data-testid="stButton"] button p { font-size: calc(0.92rem + 3px) !important; }
         .st-key-delivery-risk-navigation button[kind="secondary"], .st-key-delivery-portfolio-navigation button[kind="secondary"] { background: #ffffff; color: #12263f; }
         .st-key-delivery-risk-navigation button[kind="secondary"]:hover, .st-key-delivery-portfolio-navigation button[kind="secondary"]:hover { background: #e8eef4; border-color: #1f4e79; color: #12263f; }
         .st-key-delivery-risk-navigation button[kind="primary"], .st-key-delivery-portfolio-navigation button[kind="primary"] { background: #1f4e79; border-color: #1f4e79; color: #ffffff; }
         .st-key-delivery-risk-navigation button[kind="primary"]:hover, .st-key-delivery-portfolio-navigation button[kind="primary"]:hover { background: #163a5c; border-color: #163a5c; }
-        .st-key-delivery-portfolio-navigation { background: #e8eef4; border: 1px solid #d5dee6; border-radius: 10px; padding: 0.5rem; }
+        .st-key-delivery-portfolio-navigation { background: #e8eef4; border: 1px solid #d5dee6; border-radius: 10px; box-sizing: border-box; margin-left: auto; margin-right: auto; max-width: 1080px; padding: 0.35rem 0.5rem; width: 100%; }
+        .st-key-delivery-portfolio-navigation button[kind] { min-height: 46px; }
         .st-key-delivery-portfolio-navigation button[kind] p { font-size: calc(0.9016rem + 2px) !important; line-height: 1.2; }
-        .st-key-delivery-portfolio-navigation .st-key-delivery-portfolio-choice-0 { --delivery-nav-accent: #1f4e79; --delivery-nav-edge: #a9bfd2; --delivery-nav-hover: #163a5c; --delivery-nav-tint: #edf3f8; }
-        .st-key-delivery-portfolio-navigation .st-key-delivery-portfolio-choice-1 { --delivery-nav-accent: #2f6f68; --delivery-nav-edge: #afd0cb; --delivery-nav-hover: #245951; --delivery-nav-tint: #edf5f3; }
-        .st-key-delivery-portfolio-navigation .st-key-delivery-portfolio-choice-2 { --delivery-nav-accent: #765c35; --delivery-nav-edge: #d1c2a8; --delivery-nav-hover: #5e482a; --delivery-nav-tint: #f5f1e9; }
-        .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind] { background: var(--delivery-nav-tint); border-color: var(--delivery-nav-edge); border-top-color: var(--delivery-nav-accent); color: var(--delivery-nav-accent); }
+        .st-key-delivery-portfolio-navigation .st-key-delivery-portfolio-choice-0 { --delivery-nav-accent: #2864c5; --delivery-nav-edge: #a9c5f0; --delivery-nav-hover: #1c4d9d; --delivery-nav-tint: #e8f0fe; }
+        .st-key-delivery-portfolio-navigation .st-key-delivery-portfolio-choice-1 { --delivery-nav-accent: #16835d; --delivery-nav-edge: #a0d4bc; --delivery-nav-hover: #116848; --delivery-nav-tint: #e7f6ef; }
+        .st-key-delivery-portfolio-navigation .st-key-delivery-portfolio-choice-2 { --delivery-nav-accent: #c27615; --delivery-nav-edge: #edc58e; --delivery-nav-hover: #99570d; --delivery-nav-tint: #fff2df; }
+        .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind] { background: linear-gradient(135deg, var(--delivery-nav-tint), #ffffff); border-color: var(--delivery-nav-edge); border-top-color: var(--delivery-nav-accent); color: var(--delivery-nav-accent); transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
+        .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] [data-testid="stButton"] { display: flex; justify-content: center; }
+        .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind] { width: 100% !important; max-width: 220px; }
         .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind] p { color: inherit; }
-        .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind="primary"] { background: var(--delivery-nav-accent); border-color: var(--delivery-nav-accent); color: #ffffff; }
+        .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind="primary"] { background: linear-gradient(135deg, var(--delivery-nav-accent), var(--delivery-nav-hover)); border-color: var(--delivery-nav-accent); color: #ffffff; box-shadow: 0 3px 8px rgba(15, 38, 63, 0.16); }
         .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind="primary"] p { color: #ffffff; }
-        .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind="primary"]:hover { background: var(--delivery-nav-hover); border-color: var(--delivery-nav-hover); }
-        .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind="secondary"]:hover { background: #ffffff; border-color: var(--delivery-nav-accent); }
-        .st-key-delivery-page .delivery-title { font-size: 1.7rem !important; letter-spacing: -0.01em; line-height: 1.2; margin: 0.15rem 0 0.2rem; }
-        .st-key-delivery-page .delivery-divider { background: linear-gradient(90deg, #12263f 56px, #dce5eb 56px); height: 2px; margin: 0.15rem 0 0.4rem; }
-        .st-key-delivery-page .delivery-portfolio-divider { margin: 0.75rem 0 0.85rem; }
-        .st-key-delivery-header button { border-radius: 6px; font-weight: 600; min-height: 42px; }
+        .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind="primary"]:hover { background: linear-gradient(135deg, var(--delivery-nav-hover), var(--delivery-nav-accent)); border-color: var(--delivery-nav-hover); transform: translateY(-1px); }
+        .st-key-delivery-portfolio-navigation [class*="st-key-delivery-portfolio-choice-"] button[kind="secondary"]:hover { background: linear-gradient(135deg, #ffffff, var(--delivery-nav-tint)); border-color: var(--delivery-nav-accent); box-shadow: 0 2px 6px rgba(15, 38, 63, 0.1); }
+        .st-key-delivery-page { gap: 0.65rem !important; }
+        .st-key-delivery-page .delivery-title { font-size: 1.7rem !important; letter-spacing: -0.01em; line-height: 1.2; margin: 0 !important; padding: 0 !important; }
+        .stApp:has(.st-key-delivery-page) .st-key-section-heading-project-delivery-status { margin-bottom: -2rem; }
+        .st-key-delivery-header-actions [data-testid="stElementContainer"] {
+            flex: 0 0 88px !important;
+            width: 88px !important;
+        }
+        .st-key-delivery-header-actions [data-testid="stButton"] button {
+            box-sizing: border-box;
+            height: 32px !important;
+            max-height: 32px !important;
+            min-height: 32px !important;
+            min-width: 88px !important;
+            justify-content: center !important;
+            padding: 0.25rem 0.4rem !important;
+            width: 88px !important;
+        }
+        .st-key-delivery-header-actions [data-testid="stButton"] button p {
+            font-size: 0.73rem !important;
+        }
+        .st-key-delivery-header [data-testid="stVerticalBlock"] { gap: 0.5rem; }
+        .st-key-delivery-header [data-testid="stButton"] button,
+        .st-key-delivery-header [data-testid="stDownloadButton"] button {
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            min-height: 34px;
+            padding: 0.25rem 0.25rem;
+            white-space: nowrap;
+        }
+        .st-key-delivery-header [data-testid="stButton"] button p,
+        .st-key-delivery-header [data-testid="stDownloadButton"] button p {
+            font-size: 0.78rem !important;
+            white-space: nowrap;
+        }
+        .st-key-delivery-actions {
+            flex-wrap: nowrap !important;
+            gap: 0.35rem;
+        }
         .st-key-delivery-header [data-testid="stButton"] button[kind="primary"] { background: #1f4e79; border-color: #1f4e79; color: #ffffff; }
         .st-key-delivery-header [data-testid="stButton"] button[kind="primary"]:hover { background: #163a5c; border-color: #163a5c; }
         .st-key-delivery-header [data-testid="stDownloadButton"] button { background: #ffffff; border-color: #1f4e79; color: #1f4e79; }
         .st-key-delivery-header [data-testid="stDownloadButton"] button:hover { background: #e8eef4; }
-        .st-key-delivery-page [class*="st-key-release-card-delivery-"] { border: 1px solid #dce5eb; border-top: 3px solid #1f4e79; border-radius: 10px; box-shadow: 0 2px 10px rgba(15, 38, 63, 0.06); min-height: 0; padding: 0.9rem 1rem; }
+        .st-key-delivery-page [class*="st-key-release-card-delivery-"] { background: #eef5ff; border: 1px solid #dce5eb; border-top: 3px solid #1f4e79; border-radius: 10px; box-shadow: 0 2px 10px rgba(15, 38, 63, 0.06); margin-left: auto; margin-right: auto; max-width: 260px; min-height: 0; padding: 0.5rem 0.65rem; width: 100%; }
+        .st-key-delivery-page [data-testid="stHorizontalBlock"]:has([class*="st-key-release-card-delivery-"]) > [data-testid="stColumn"]:nth-child(5n + 2) [class*="st-key-release-card-delivery-"] { background: #edf8f3; }
+        .st-key-delivery-page [data-testid="stHorizontalBlock"]:has([class*="st-key-release-card-delivery-"]) > [data-testid="stColumn"]:nth-child(5n + 3) [class*="st-key-release-card-delivery-"] { background: #fff5e8; }
+        .st-key-delivery-page [data-testid="stHorizontalBlock"]:has([class*="st-key-release-card-delivery-"]) > [data-testid="stColumn"]:nth-child(5n + 4) [class*="st-key-release-card-delivery-"] { background: #f3f0fb; }
+        .st-key-delivery-page [data-testid="stHorizontalBlock"]:has([class*="st-key-release-card-delivery-"]) > [data-testid="stColumn"]:nth-child(5n + 5) [class*="st-key-release-card-delivery-"] { background: #fff0f2; }
         .st-key-delivery-page [class*="st-key-release-card-delivery-"]:hover { box-shadow: 0 4px 14px rgba(15, 38, 63, 0.1); transform: none; }
         .st-key-delivery-page [data-testid="stVerticalBlock"][class*="st-key-release-card-delivery-"] { gap: 4px; }
-        .st-key-delivery-page .delivery-card-title { border: 0; color: #12263f; font-size: 1rem; font-weight: 700; line-height: 1.3; margin: 0 0 4px; overflow-wrap: anywhere; padding: 0; }
-        .st-key-delivery-page .delivery-card-summary { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.65rem 0 4px; }
+        .st-key-delivery-page .delivery-card-title { border: 0; color: #12263f; font-size: 1rem; font-weight: 700; line-height: 1.3; margin: 0 0 2px; overflow-wrap: anywhere; padding: 0; }
+        .st-key-delivery-page .delivery-card-summary { align-items: center; display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.35rem 0 2px; }
         .st-key-delivery-page [class*="st-key-release-card-delivery-"] [data-testid="stMarkdownContainer"]:has(.delivery-card-summary) { margin-bottom: 0; }
-        .st-key-delivery-page .delivery-summary-count { align-items: baseline; background: #edf3f8; border: 1px solid #dce7f0; border-radius: 6px; color: #36546e; display: inline-flex; font-size: 0.78rem; font-weight: 600; gap: 0.3rem; padding: 0.3rem 0.55rem; }
-        .st-key-delivery-page .delivery-summary-count strong { color: #12263f; font-size: 0.95rem; }
+        .st-key-delivery-page .delivery-summary-count { align-items: baseline; background: #edf3f8; border: 1px solid #dce7f0; border-radius: 6px; color: #36546e; display: inline-flex; font-size: 0.75rem; font-weight: 600; gap: 0.25rem; padding: 0.2rem 0.4rem; }
+        .st-key-delivery-page .delivery-summary-count strong { color: #12263f; font-size: 0.88rem; }
         .st-key-delivery-page .delivery-risk-count { background: #fdf2f1; border-color: #f3d9d6; color: #a13838; }
         .st-key-delivery-page .delivery-risk-count strong { color: #a13838; }
         .st-key-delivery-page .delivery-risk-none { background: #f4f6f8; border-color: #e6ebf0; color: #64748b; }
         .st-key-delivery-page .delivery-risk-none strong { color: #64748b; }
-        .st-key-delivery-page [class*="st-key-release-card-delivery-"] [data-testid="stButton"] button { font-size: 0.82rem; font-weight: 600; min-height: 38px; }
+        .st-key-delivery-page [class*="st-key-release-card-delivery-"] [data-testid="stButton"] button { font-size: 0.8rem; font-weight: 600; min-height: 32px; }
+
+        @media (max-width: 1200px) {
+            .st-key-delivery-header [data-testid="stHorizontalBlock"]:has(.st-key-delivery-actions) {
+                flex-wrap: wrap !important;
+            }
+            .st-key-delivery-header [data-testid="stHorizontalBlock"]:has(.st-key-delivery-actions) > [data-testid="stColumn"] {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .st-key-delivery-page [data-testid="stHorizontalBlock"]:has([class*="st-key-release-card-delivery-"]) {
+                flex-wrap: wrap !important;
+            }
+            .st-key-delivery-page [data-testid="stHorizontalBlock"]:has([class*="st-key-release-card-delivery-"]) > [data-testid="stColumn"] {
+                flex: 1 1 calc(50% - 1rem) !important;
+                max-width: calc(50% - 1rem) !important;
+            }
+        }
+        @media (max-width: 640px) {
+            .st-key-delivery-page [data-testid="stHorizontalBlock"]:has([class*="st-key-release-card-delivery-"]) > [data-testid="stColumn"] {
+                flex: 1 1 100% !important;
+                max-width: 100% !important;
+            }
+        }
+
+        .st-key-delivery-page {
+            background: #ffffff;
+            border: 1px solid #050fa0;
+            border-radius: 18px;
+            padding: 0.65rem 1.25rem 0.35rem;
+        }
+        .st-key-delivery-portfolio-navigation {
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            max-width: none;
+            margin-bottom: 0.5rem;
+            padding: 0;
+        }
+        .st-key-delivery-portfolio-navigation [role="radiogroup"] {
+            gap: 0.65rem;
+        }
+        .st-key-delivery-portfolio-navigation [role="radio"]:nth-of-type(1) {
+            --card-edge: #b8892b;
+            --card-tint: #fbf5e8;
+        }
+        .st-key-delivery-portfolio-navigation [role="radio"]:nth-of-type(2) {
+            --card-edge: #a23b3b;
+            --card-tint: #f9ecec;
+        }
+        .st-key-delivery-portfolio-navigation [role="radio"]:nth-of-type(3) {
+            --card-edge: #1e4e8c;
+            --card-tint: #eaf0f8;
+        }
+        .st-key-delivery-portfolio-navigation [role="radio"] {
+            background: linear-gradient(180deg, #ffffff 0%, var(--card-tint) 100%);
+            border: 1px solid #d5dde8;
+            border-left: 5px solid var(--card-edge);
+            border-left-color: var(--card-edge) !important;
+            border-radius: 12px;
+            box-shadow: 0 1px 2px rgba(15, 38, 63, 0.06), 0 4px 14px rgba(15, 38, 63, 0.05);
+            color: #12263f;
+            flex: 1 1 0;
+            font-size: 0.95rem;
+            min-height: 46px;
+            padding: 0.3rem 0.55rem;
+            transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s;
+        }
+        .st-key-delivery-portfolio-navigation [role="radio"]:hover {
+            border-color: var(--card-edge);
+            box-shadow: 0 4px 12px rgba(15, 38, 63, 0.14);
+            transform: translateY(-1px);
+        }
+        .st-key-delivery-portfolio-navigation [role="radio"][aria-checked="true"] {
+            background: var(--card-edge);
+            border-color: var(--card-edge);
+            box-shadow: 0 4px 14px rgba(15, 38, 63, 0.22);
+            color: #ffffff;
+        }
+        .st-key-delivery-portfolio-navigation [role="radio"][aria-checked="true"] * {
+            color: #ffffff;
+        }
+        .st-key-delivery-portfolio-navigation [role="radio"][aria-checked="true"]:hover {
+            filter: brightness(0.94);
+        }
+        .st-key-delivery-summary [data-testid="stMetricLabel"] {
+            color: #1d4f7f;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .st-key-delivery-total-products [data-testid="stMetricValue"],
+        .st-key-delivery-total-releases [data-testid="stMetricValue"],
+        .st-key-delivery-total-risks [data-testid="stMetricValue"] {
+            color: #000;
+            font-size: 1rem !important;
+            line-height: 1;
+        }
+        .st-key-delivery-product-table {
+            background: #ffffff;
+            border: 1px solid #050fa0;
+            border-radius: 7px;
+            gap: 0 !important;
+            margin-top: 0.5rem;
+            overflow: hidden;
+            padding: 0.15rem 0.75rem;
+        }
+        .st-key-delivery-product-table [data-testid="stVerticalBlock"] {
+            gap: 0 !important;
+        }
+        .st-key-delivery-product-header {
+            border-bottom: 1px solid #e8e8e8;
+            padding: 0.25rem 0 0.35rem;
+        }
+        .st-key-delivery-product-header [data-testid="stMarkdownContainer"] {
+            margin-bottom: 0 !important;
+        }
+        .st-key-delivery-product-header [data-testid="stMarkdownContainer"] p {
+            font-size: 0.82rem;
+            line-height: 1.35;
+            margin: 0;
+        }
+        .st-key-delivery-page [class*="st-key-delivery-product-details-"][data-testid="stVerticalBlock"] {
+            gap: 0.35rem !important;
+        }
+        .st-key-delivery-product-table [class*="st-key-delivery-product-row-"] {
+            border-bottom: 1px solid #eeeeee;
+            line-height: 1.1 !important;
+            padding: 0 !important;
+        }
+        .st-key-delivery-product-table [class*="st-key-delivery-product-row-"] [data-testid="stLayoutWrapper"],
+        .st-key-delivery-product-table [class*="st-key-delivery-product-row-"] [data-testid="stHorizontalBlock"] {
+            height: 1.25rem !important;
+            max-height: 1.25rem !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            overflow: visible;
+            padding: 0 !important;
+        }
+        .st-key-delivery-product-table [class*="st-key-delivery-product-row-"] [data-testid="stMarkdownContainer"] p {
+            font-size: 0.75rem;
+            line-height: 1.1;
+            margin: 0;
+            transform: translateY(-0.5rem);
+        }
+        .st-key-delivery-page [class*="st-key-delivery-product-details-"] table th,
+        .st-key-delivery-page [class*="st-key-delivery-product-details-"] table th p {
+            font-size: 0.82rem !important;
+            line-height: 1.35 !important;
+        }
+        .st-key-delivery-page [class*="st-key-delivery-product-details-"] table td,
+        .st-key-delivery-page [class*="st-key-delivery-product-details-"] table td p {
+            font-size: 0.75rem !important;
+            line-height: 1.1 !important;
+        }
+        .st-key-delivery-product-table [class*="st-key-delivery-product-row-"] [data-testid="stButton"] button[kind="tertiary"] {
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            font-size: 0.75rem !important;
+            height: auto !important;
+            justify-content: flex-start;
+            line-height: 1.1 !important;
+            min-height: 0 !important;
+            min-width: 0;
+            padding: 0 !important;
+        }
+        .st-key-delivery-product-table [class*="st-key-delivery-product-row-"] [data-testid="stButton"] button[kind="tertiary"] p {
+            color: #1d4f7f;
+            font-size: 0.75rem !important;
+            font-weight: 600 !important;
+            line-height: 1.1;
+            margin: 0;
+        }
+        .st-key-delivery-product-table [class*="st-key-delivery-product-row-"] [data-testid="stButton"] button[kind="tertiary"]:hover p {
+            text-decoration: underline;
+        }
+        .st-key-delivery-summary-actions [data-testid="stButton"] button,
+        .st-key-delivery-summary-actions [data-testid="stDownloadButton"] button {
+            font-size: 0.78rem;
+            font-weight: 600;
+            min-height: 32px;
+            padding: 0.25rem 0.15rem;
+            white-space: nowrap;
+        }
+        .st-key-delivery-summary-actions [data-testid="stButton"] button p,
+        .st-key-delivery-summary-actions [data-testid="stDownloadButton"] button p {
+            font-size: 0.78rem !important;
+            white-space: nowrap;
+        }
+        .stApp:has(.st-key-delivery-page) [data-testid="stButton"] button[kind="primary"] {
+            background: linear-gradient(135deg, #2864a8, #1d4f7f);
+            border-color: #1d4f7f;
+            color: #ffffff;
+        }
+        .stApp:has(.st-key-delivery-page) [data-testid="stButton"] button[kind="primary"]:hover {
+            background: linear-gradient(135deg, #1d4f7f, #163a5c);
+            border-color: #163a5c;
+        }
+        .stApp:has(.st-key-delivery-page) [data-testid="stButton"] button[kind="secondary"] {
+            background: #eef4fa;
+            border-color: #9fb6ce;
+            color: #1d4f7f;
+        }
+        .stApp:has(.st-key-delivery-page) [data-testid="stButton"] button[kind="secondary"]:hover {
+            background: #dce9f5;
+            border-color: #2864a8;
+            color: #163a5c;
+        }
+        .stApp:has(.st-key-delivery-page) [data-testid="stDownloadButton"] button {
+            background: #eef4fa;
+            border-color: #9fb6ce;
+            color: #1d4f7f;
+        }
+        .stApp:has(.st-key-delivery-page) [data-testid="stDownloadButton"] button:hover {
+            background: #dce9f5;
+            border-color: #2864a8;
+            color: #163a5c;
+        }

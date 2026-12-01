@@ -19,6 +19,10 @@ def _env_path(env_name: str, default_name: str) -> str:
 
 
 CCC_RESOURCES_FILE_PATH = _env_path("CCC_RESOURCES_FILE_PATH", "CCC_Resources.xlsx")
+TEAM_STRUCTURE_FILE_PATH = _env_path(
+    "TEAM_STRUCTURE_FILE_PATH",
+    "CCC_Resources Concourse (12-01-26).xlsx",
+)
 ORG_STRUCTURE_FILE_PATH = _env_path("ORG_STRUCTURE_FILE_PATH", "CCC_Resources.xlsx")
 PROJECT_DELIVERY_STATUS_FILE_PATH = _env_path(
     "PROJECT_DELIVERY_STATUS_FILE_PATH",

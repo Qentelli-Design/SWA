@@ -16,6 +16,7 @@ from config import (
     CCC_RESOURCES_FILE_PATH,
     ORG_STRUCTURE_FILE_PATH,
     PROJECT_DELIVERY_STATUS_FILE_PATH,
+    TEAM_STRUCTURE_FILE_PATH,
 )
 from org_structure import render_org_structure
 from project_delivery_status import render_project_delivery_status
@@ -40,7 +41,7 @@ def _guarded(render: ViewRenderer, file_path: str) -> Callable[[], None]:
 
 _HANDLERS: dict[str, Callable[[], None]] = {
     "Billability": _guarded(render_billability, CCC_RESOURCES_FILE_PATH),
-    "Team Structure": _guarded(render_team_structure, CCC_RESOURCES_FILE_PATH),
+    "Team Structure": _guarded(render_team_structure, TEAM_STRUCTURE_FILE_PATH),
     "ORG Structure": _guarded(render_org_structure, ORG_STRUCTURE_FILE_PATH),
     "Attrition": _guarded(render_attrition, CCC_RESOURCES_FILE_PATH),
     "Project Delivery Status": _guarded(render_project_delivery_status, PROJECT_DELIVERY_STATUS_FILE_PATH),
