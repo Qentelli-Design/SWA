@@ -13,7 +13,7 @@ from config import APP_TITLE, BRAND_IMAGE_PATH, SWA_IMAGE_PATH
 
 SECTIONS: tuple[str, ...] = (
     "Project Delivery Status",
-    "BAU Performance",
+    "Baseline Metrics",
     "Team Structure",
     "ORG Structure",
     "Attrition",
@@ -61,7 +61,7 @@ def current_section() -> str | None:
 _NAV_ROWS: tuple[tuple[str, ...], ...] = (SECTIONS[:1], SECTIONS[1:5], SECTIONS[5:])
 _SECTION_ICONS = {
     "Project Delivery Status": ":material/rocket_launch:",
-    "BAU Performance": ":material/trending_up:",
+    "Baseline Metrics": ":material/trending_up:",
     "Team Structure": ":material/groups:",
     "ORG Structure": ":material/account_tree:",
     "Attrition": ":material/person_remove:",

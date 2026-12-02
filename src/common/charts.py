@@ -120,7 +120,7 @@ def create_activity_line_chart(
     accent: str = "#087f8c",
     height: int = ACTIVITY_CHART_HEIGHT,
 ) -> go.Figure:
-    """One reusable monthly trend line for a single BAU activity.
+    """One reusable monthly trend line for a single activity.
 
     Kept generic (name + months + values in) so any future product sheet with
     the same Activity/month layout can reuse it without duplicating chart code.

@@ -7,11 +7,12 @@ from collections.abc import Callable
 import streamlit as st
 
 from attrition import render_attrition
-from bau_performance import render_bau_performance
+from baseline_metrics import render_baseline_metrics
 from billability import render_billability
 from common.excel import DATA_ERRORS
 from config import (
-    BAU_PERFORMANCE_FILE_PATH,
+    CCC_BASELINE_METRICS_FILE_PATH,
+    CONCOURSE_BASELINE_METRICS_FILE_PATH,
     CCC_RESOURCE_SKILLSET_FILE_PATH,
     CCC_RESOURCES_FILE_PATH,
     ORG_STRUCTURE_FILE_PATH,
@@ -24,15 +25,15 @@ from quick_links import render_quick_links
 from skills import render_skills
 from team_structure import render_team_structure
 
-ViewRenderer = Callable[[str], None]
+ViewRenderer = Callable[..., None]
 
 
-def _guarded(render: ViewRenderer, file_path: str) -> Callable[[], None]:
+def _guarded(render: ViewRenderer, *file_paths: str) -> Callable[[], None]:
     """Show workbook/data errors inline instead of a stack trace."""
 
     def _run() -> None:
         try:
-            render(file_path)
+            render(*file_paths)
         except DATA_ERRORS as error:
             st.error(str(error))
 
@@ -47,7 +48,11 @@ _HANDLERS: dict[str, Callable[[], None]] = {
     "Project Delivery Status": _guarded(render_project_delivery_status, PROJECT_DELIVERY_STATUS_FILE_PATH),
     "Offshore Team Skillset": _guarded(render_skills, CCC_RESOURCE_SKILLSET_FILE_PATH),
     "Quick Links": _guarded(render_quick_links, CCC_RESOURCES_FILE_PATH),
-    "BAU Performance": _guarded(render_bau_performance, BAU_PERFORMANCE_FILE_PATH),
+    "Baseline Metrics": _guarded(
+        render_baseline_metrics,
+        CCC_BASELINE_METRICS_FILE_PATH,
+        CONCOURSE_BASELINE_METRICS_FILE_PATH,
+    ),
 }
 
 

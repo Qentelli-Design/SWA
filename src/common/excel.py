@@ -88,7 +88,7 @@ def _clean_activity_value(value: object) -> float | None:
 
 
 def read_activity_table(path: Path, sheet_name: str, activity_label: str = "Activities") -> pd.DataFrame:
-    """Read a month-by-activity table from a BAU-style worksheet.
+    """Read a month-by-activity table from a monthly activity worksheet.
 
     Scans for the header row containing ``activity_label``, then reads the
     activity name plus any adjacent month columns beneath it, stopping at the

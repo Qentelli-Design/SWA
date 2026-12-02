@@ -31,7 +31,7 @@ Each page keeps data logic separate from UI code, and `sections.py` only routes 
 | Offshore Team Skillset | `skills_data.py` | `skills.py` |
 | Risks | in the view module | `risks.py` |
 | Billability | `data_loader.py` | `billability.py` |
-| Project Delivery, BAU, Quick Links | in the view module | `project_delivery_status.py`, `bau_performance.py`, `quick_links.py` |
+| Project Delivery, Baseline Metrics, Quick Links | in the view module | `project_delivery_status.py`, `baseline_metrics.py`, `quick_links.py` |
 
 Shared helpers live in `src/common/`: `excel.py` (cached workbook reads), `delivery.py` (delivery display labels and styles), `charts.py`, `styles.py` (CSS injection) and `text.py` (name matching and display).
 
@@ -45,6 +45,12 @@ The dashboard also reads `assets/Qentelli.jpg` and `assets/swa.jpg` when present
 
 Active Releases provides portfolio selection, total product/release/risk metrics, and product-level release summaries.
 Risk and challenge team charts use a compact responsive layout; selecting a bar opens the team's details.
+
+Baseline Metrics reads `excel/QMO SLA_Baseline_Metrics_CCC.xlsx` for CCC and
+`excel/QMO_Baseline_Metrics_Concourse.xlsx` for Concourse. Select a portfolio and
+then a worksheet to view its monthly activity trends or baseline metric table.
+Set `CCC_BASELINE_METRICS_FILE_PATH` or `CONCOURSE_BASELINE_METRICS_FILE_PATH` to override these
+workbooks.
 
 Team Structure groups product resources by the `Resource List` sheet's `Portfolio` column:
 `CCC` appears under C&C, `Concourse` under Concourse, and all other values under C360 and
