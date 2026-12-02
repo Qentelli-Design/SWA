@@ -311,7 +311,7 @@
     .st-key-summary-chart-card {
         border: 1px solid #cfd8e0;
         border-top: 4px solid #1f4e79;
-        border-radius: 8px;
+        border-radius: 12px;
         background: #ffffff;
         padding: 0.6rem 0.9rem;
         box-shadow: 0 2px 8px rgba(15, 37, 64, 0.08);

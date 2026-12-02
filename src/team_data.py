@@ -189,8 +189,8 @@ def build_team_metrics(frame: pd.DataFrame) -> list[tuple[str, int]]:
         ("Onsite", len(onsite)),
         ("Offshore", len(offshore)),
         ("Governance", len(governance)),
-        ("Onsite leads", int(onsite["Role"].str.casefold().str.contains("lead onsite").sum())),
-        ("Offshore leads", int(offshore["Role"].str.casefold().str.contains("lead offshore").sum())),
+        ("Onsite leads", int(onsite[LEAD_COLUMN].str.strip().str.casefold().replace("", pd.NA).nunique())),
+        ("Offshore leads", int(offshore[LEAD_COLUMN].str.strip().str.casefold().replace("", pd.NA).nunique())),
         ("Q Consultants", int(product_team["Is Consultant"].sum())),
     ]
 

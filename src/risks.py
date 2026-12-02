@@ -7,9 +7,9 @@ import pandas as pd
 import streamlit as st
 
 from common.charts import render_summary_chart
-from common.delivery import DELIVERY_DISPLAY_COLUMNS
+from common.delivery import DELIVERY_DISPLAY_COLUMNS, render_delivery_table
 from common.excel import CACHE_TTL, DATA_ERRORS, read_sheet, require_workbook, workbook_token
-from common.styles import dialog_table_height, inject_css
+from common.styles import inject_css
 from common.text import display_portfolio_name
 
 RISK_COLUMNS = (
@@ -104,8 +104,8 @@ def _render_confirmed_risks(file_path: str) -> None:
     plans = details["Mitigation Plan /Next Action"].fillna("").astype(str).str.strip().ne("")
     affected = int(teams[teams.ne("Not provided")].str.casefold().nunique())
     _render_summary_tiles((
-        (len(details), "Total risks"), (int(plans.sum()), "With mitigation"),
-        (affected, "Teams affected"), (int((~plans).sum()), "No mitigation yet"),
+        (len(details), "Total Risks"), (int(plans.sum()), "With Mitigation"),
+        (affected, "Teams Affected"), (int((~plans).sum()), "No Mitigation Yet"),
     ))
     team = _render_team_chart(teams, "Risks", "risks")
     if team is not None:
@@ -133,8 +133,7 @@ def _chart_key(view: str) -> str:
 def _render_team_chart(teams: pd.Series, label: str, view: str) -> str | None:
     summary = teams.value_counts().rename_axis("Team").reset_index(name=label)
     with st.container(key="risk-team-breakdown"):
-        st.markdown(f"<div class='rk-section'>{label} by team</div>", unsafe_allow_html=True)
-        st.caption(f"Select a team bar to see its {view}.")
+        st.markdown(f"<div class='rk-section'>{label} By Team</div>", unsafe_allow_html=True)
         return render_summary_chart(
             f"{label} by team", summary, "Team", "#1f4e79", f"No {view} found.",
             top_n=len(summary), value_column=label, show_heading=False, corporate=True,
@@ -149,7 +148,8 @@ def _show_risk_details(team: str, details: pd.DataFrame) -> None:
                "Risk Severity", "Mitigation Plan /Next Action"]
     display = details.loc[:, columns].copy().map(_text)
     display = display.rename(columns={**DELIVERY_DISPLAY_COLUMNS, "Mitigation Plan /Next Action": "Mitigation Plan / Next Action"})
-    st.dataframe(display, hide_index=True, width="stretch", height=dialog_table_height(len(display)))
+    with st.container(key="risk-details-table"):
+        render_delivery_table(display, "Selected team's confirmed risks and mitigation details")
 
 
 @st.dialog("**Other Challenges**", width="medium", on_dismiss=_reset_chart_selection)
@@ -157,7 +157,8 @@ def _show_challenge_details(team: str, details: pd.DataFrame) -> None:
     st.subheader(team)
     display = details.loc[:, ["Team", CHALLENGE_COLUMN, WORKAROUND_COLUMN]].copy().map(_text)
     display = display.rename(columns={**DELIVERY_DISPLAY_COLUMNS, CHALLENGE_COLUMN: "Challenge"})
-    st.dataframe(display, hide_index=True, width="stretch", height=dialog_table_height(len(display)))
+    with st.container(key="risk-details-table"):
+        render_delivery_table(display, "Selected team's challenges and workarounds")
 
 
 def _render_other_challenges(file_path: str) -> None:
@@ -166,9 +167,9 @@ def _render_other_challenges(file_path: str) -> None:
     plans = details[WORKAROUND_COLUMN].fillna("").astype(str).str.strip().ne("")
     affected = int(teams[teams.ne("Not provided")].str.casefold().nunique())
     _render_summary_tiles((
-        (len(details), "Total challenges"),
-        (int(plans.sum()), "With mitigation"),
-        (affected, "Teams affected"),
+        (len(details), "Total Challenges"),
+        (int(plans.sum()), "With Mitigation"),
+        (affected, "Teams Affected"),
     ))
     if details.empty:
         st.info("No lead-confirmed challenges or workarounds found.")
@@ -183,23 +184,23 @@ def _render_other_challenges(file_path: str) -> None:
 
 def render_risks(file_path: str) -> None:
     inject_css("risks.css")
-    st.markdown("<h1 class='delivery-title'>Risks</h1>", unsafe_allow_html=True)
-    selected = st.session_state.get("delivery_risk_view", "Risks")
-    with st.container(key="delivery-risk-navigation"):
-        for column, view in zip(st.columns(2), ("Risks", "Other Challenges")):
-            with column:
-                st.button(
-                    view,
-                    key=f"delivery_risk_section_{view}",
-                    type="primary" if selected == view else "secondary",
-                    width="stretch",
-                    on_click=_select_risk_view,
-                    args=(view,),
-                )
-    try:
-        if selected == "Other Challenges":
-            _render_other_challenges(file_path)
-        else:
-            _render_confirmed_risks(file_path)
-    except DATA_ERRORS as error:
-        st.error(str(error))
+    with st.container(key="delivery-risks-page", border=True):
+        selected = st.session_state.get("delivery_risk_view", "Risks")
+        with st.container(key="delivery-risk-navigation"):
+            for column, view in zip(st.columns(2), ("Risks", "Other Challenges")):
+                with column:
+                    st.button(
+                        view,
+                        key=f"delivery_risk_section_{view}",
+                        type="primary" if selected == view else "secondary",
+                        width="stretch",
+                        on_click=_select_risk_view,
+                        args=(view,),
+                    )
+        try:
+            if selected == "Other Challenges":
+                _render_other_challenges(file_path)
+            else:
+                _render_confirmed_risks(file_path)
+        except DATA_ERRORS as error:
+            st.error(str(error))

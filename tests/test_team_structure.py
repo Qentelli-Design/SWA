@@ -16,6 +16,37 @@ from team_data import (
 
 
 class DisplayNameTests(unittest.TestCase):
+    def test_concourse_summary_counts_use_excel_location_column(self):
+        frame = pd.DataFrame([
+            {
+                "Portfolio": "Concourse", "Product": "Automation", "Resource Name": "Onsite",
+                "XID": "1", "Location": "Onsite - US", "Role": "QA Engineer", "Lead": "Onsite Lead",
+                "Vendor": "", "Reporting Manager": "",
+            },
+            {
+                "Portfolio": "Concourse", "Product": "Automation", "Resource Name": "Offshore 1",
+                "XID": "2", "Location": "Offshore - India", "Role": "QA Engineer",
+                "Lead": "Offshore Lead",
+                "Vendor": "", "Reporting Manager": "",
+            },
+            {
+                "Portfolio": "Concourse", "Product": "Functional", "Resource Name": "Offshore 2",
+                "XID": "3", "Location": "Offshore", "Role": "QA Engineer",
+                "Lead": "Offshore Lead",
+                "Vendor": "", "Reporting Manager": "",
+            },
+        ])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "resources.xlsx"
+            frame.to_excel(path, sheet_name="Resource List", index=False)
+            loaded = load_data(str(path))
+
+        metrics = dict(build_team_metrics(get_portfolio_members(loaded, "Concourse")))
+        self.assertEqual(metrics["Onsite"], 1)
+        self.assertEqual(metrics["Offshore"], 2)
+        self.assertEqual(metrics["Onsite leads"], 1)
+        self.assertEqual(metrics["Offshore leads"], 1)
+
     def test_workbook_xid_loading_and_missing_column(self):
         frame = pd.DataFrame([{
             "Portfolio": "CCC", "Product": "Alpha", "Resource Name": "Test",
@@ -94,13 +125,13 @@ class PortfolioGroupingTests(unittest.TestCase):
     def test_summary_metrics_use_selected_portfolio_including_governance(self):
         frame = pd.DataFrame(
             [
-                ("CCC", "Engineer", "Onsite", False),
-                ("CCC", "Lead Onsite", "Onsite", True),
-                ("CCC", "Governance lead", "Other", False),
-                ("Concourse", "Lead Offshore", "Offshore", True),
-                ("Other", "Engineer", "Offshore", False),
+                ("CCC", "Engineer", "Onsite", False, "Onsite Lead"),
+                ("CCC", "Engineer", "Onsite", True, "Onsite Lead"),
+                ("CCC", "Governance lead", "Other", False, "Governance Lead"),
+                ("Concourse", "Engineer", "Offshore", True, "Offshore Lead"),
+                ("Other", "Engineer", "Offshore", False, ""),
             ],
-            columns=["Portfolio", "Role", "Location Normalized", "Is Consultant"],
+            columns=["Portfolio", "Role", "Location Normalized", "Is Consultant", "Lead"],
         )
         expected = {
             "C&C": [("Total team", 3), ("Onsite", 2), ("Offshore", 0), ("Governance", 1),
@@ -146,16 +177,21 @@ sys.path.insert(0, str(Path.cwd() / "src"))
 import team_structure
 
 frame = pd.DataFrame([
-    ("CCC", "Alpha", "", "CCC Person", "Engineer", "Onsite"),
-    ("CCC", "Shared", "", "CCC Shared", "Engineer", "Offshore"),
-    ("Concourse", "Automation", "ACA Automation", "Concourse Shared", "Engineer", "Onsite"),
-    ("Concourse", "Automation", "ARD Automation", "Concourse Person", "Engineer", "Offshore"),
-    ("Concourse", "Automation", "CM Automation", "Concourse Automation CM", "Engineer", "Offshore"),
-    ("Concourse", "Automation", "Fourth Automation", "Concourse Automation Fourth", "Engineer", "Offshore"),
-    ("Concourse", "Functional", "", "Concourse Functional", "Engineer", "Onsite"),
-    ("C360", "C360", "", "C360 Person", "Engineer", "Onsite"),
-    ("Other", "Beta", "", "Other Person", "Engineer", "Offshore"),
-], columns=["Portfolio", "Product", "Sub- Product", "Resource Name", "Role", "Location Normalized"])
+    ("CCC", "Alpha", "", "CCC Person", "Engineer", "Onsite", "CCC Onsite Lead"),
+    ("CCC", "Shared", "", "CCC Shared", "Engineer", "Offshore", "CCC Offshore Lead"),
+    ("Concourse", "Automation", "ACA Automation", "Concourse Shared", "Engineer", "Onsite",
+     "Concourse Onsite Lead"),
+    ("Concourse", "Automation", "ARD Automation", "Concourse Person", "Engineer", "Offshore",
+     "Concourse Offshore Lead"),
+    ("Concourse", "Automation", "CM Automation", "Concourse Automation CM", "Engineer", "Offshore",
+     "Concourse Offshore Lead"),
+    ("Concourse", "Automation", "Fourth Automation", "Concourse Automation Fourth", "Engineer", "Offshore",
+     "Concourse Offshore Lead"),
+    ("Concourse", "Functional", "", "Concourse Functional", "Engineer", "Onsite",
+     "Concourse Onsite Lead"),
+    ("C360", "C360", "", "C360 Person", "Engineer", "Onsite", ""),
+    ("Other", "Beta", "", "Other Person", "Engineer", "Offshore", ""),
+], columns=["Portfolio", "Product", "Sub- Product", "Resource Name", "Role", "Location Normalized", "Lead"])
 for column in ["Vendor", "Qentelli Designation", "Qentelli ID", "Qentelli Mail ID", "Qentelli DOJ", "XID",
                "Reporting Manager"]:
     frame[column] = ""
@@ -298,11 +334,11 @@ frame = pd.concat([frame, pd.DataFrame([governance])], ignore_index=True)
                 ))
 
     def test_summary_tiles_return_to_overall_when_portfolio_is_collapsed(self):
-        self.assertEqual([metric.value for metric in self.app.metric], ["9", "4", "5", "0", "0", "0", "0"])
+        self.assertEqual([metric.value for metric in self.app.metric], ["9", "4", "5", "0", "2", "2", "0"])
         self.click("team_sidebar_portfolio_C&C")
-        self.assertEqual([metric.value for metric in self.app.metric], ["2", "1", "1", "0", "0", "0", "0"])
+        self.assertEqual([metric.value for metric in self.app.metric], ["2", "1", "1", "0", "1", "1", "0"])
         self.click("team_sidebar_portfolio_C&C")
-        self.assertEqual([metric.value for metric in self.app.metric], ["9", "4", "5", "0", "0", "0", "0"])
+        self.assertEqual([metric.value for metric in self.app.metric], ["9", "4", "5", "0", "2", "2", "0"])
 
     def test_team_cards_leads_and_consultant_badge(self):
         script = APP_SCRIPT.replace(
@@ -392,7 +428,7 @@ frame.loc[1, "Qentelli ID"] = "MEMBER-123"
             [button.label for button in self.app.button if button.key.startswith("team_sidebar_product_")],
             ["Alpha", "Shared"],
         )
-        self.assertEqual([metric.value for metric in self.app.metric], ["2", "1", "1", "0", "0", "0", "0"])
+        self.assertEqual([metric.value for metric in self.app.metric], ["2", "1", "1", "0", "1", "1", "0"])
         self.assertTrue(all(
             self.app.button(key=f"team_sidebar_product_{product}").proto.type == "secondary"
             for product in ("Alpha", "Shared")
@@ -414,7 +450,7 @@ frame.loc[1, "Qentelli ID"] = "MEMBER-123"
             for button in self.app.button
         ))
         self.assertNotIn("Concourse Shared", self.markdown_text())
-        self.assertEqual([metric.value for metric in self.app.metric], ["5", "2", "3", "0", "0", "0", "0"])
+        self.assertEqual([metric.value for metric in self.app.metric], ["5", "2", "3", "0", "1", "1", "0"])
         self.click("team_sidebar_product_Automation")
         sub_product_buttons = [
             button.label
@@ -464,7 +500,7 @@ frame.loc[1, "Qentelli ID"] = "MEMBER-123"
             button.key.startswith("team_sidebar_product_")
             for button in self.app.button
         ))
-        self.assertEqual([metric.value for metric in self.app.metric], ["9", "4", "5", "0", "0", "0", "0"])
+        self.assertEqual([metric.value for metric in self.app.metric], ["9", "4", "5", "0", "2", "2", "0"])
         self.assertNotIn('<div class="selected-product-panel">', self.markdown_text())
 
     def test_empty_group_shows_message(self):

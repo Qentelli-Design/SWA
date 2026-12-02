@@ -8,7 +8,7 @@ from numbers import Real
 import pandas as pd
 import streamlit as st
 
-from common.delivery import DELIVERY_DISPLAY_COLUMNS, render_delivery_styles
+from common.delivery import DELIVERY_DISPLAY_COLUMNS, render_delivery_styles, render_delivery_table
 from common.excel import CACHE_TTL, DATA_ERRORS, read_sheet, require_workbook, workbook_token
 from common.styles import dialog_table_height, inject_css
 from common.text import display_portfolio_name
@@ -81,44 +81,10 @@ def render_activity_table(frame: pd.DataFrame) -> None:
     table = display.loc[:, ["Team", "Activity / Project", "Progress (Source)"]].rename(columns=DELIVERY_DISPLAY_COLUMNS)
     styles = pd.DataFrame("", index=table.index, columns=table.columns)
     styles.loc[risk_rows, :] = "background-color: #fbe5e5; color: #a00000"
-    styled_table = table.style.set_table_styles([
-        {
-            "selector": "table",
-            "props": [
-                ("border-collapse", "collapse"),
-                ("font-family", "'DM Sans', sans-serif"),
-                ("font-size", "0.75rem"),
-                ("width", "100%"),
-            ],
-        },
-        {
-            "selector": "thead th",
-            "props": [
-                ("border-bottom", "1px solid #e8e8e8"),
-                ("color", "#12263f"),
-                ("font-size", "0.82rem"),
-                ("font-weight", "700"),
-                ("padding", "0.25rem 0.5rem 0.35rem"),
-                ("text-align", "left"),
-            ],
-        },
-        {
-            "selector": "tbody td",
-            "props": [
-                ("border-bottom", "1px solid #eeeeee"),
-                ("color", "#17212b"),
-                ("font-size", "0.75rem"),
-                ("padding", "0.25rem 0.5rem"),
-            ],
-        },
-    ]).apply(lambda _: styles, axis=None)
-    st.table(
-        styled_table,
-        border="horizontal",
-        hide_index=True,
-        width="stretch",
-        height=dialog_table_height(len(table)),
-        alt="Product release activities and progress with confirmed-risk highlighting",
+    render_delivery_table(
+        table,
+        "Product release activities and progress with confirmed-risk highlighting",
+        styles,
     )
 
 
@@ -269,9 +235,9 @@ def render_active_releases(file_path: str) -> None:
             with st.container(key="delivery-summary"):
                 summary_columns = st.columns(3, gap="small")
                 for column, (key, label, value) in zip(summary_columns, (
-                    ("products", "Total products", len(product_table)),
-                    ("releases", "Total releases", len(portfolio_frame)),
-                    ("risks", "Total risks", risk_total),
+                    ("products", "Total Products", len(product_table)),
+                    ("releases", "Total Releases", len(portfolio_frame)),
+                    ("risks", "Total Risks", risk_total),
                 )):
                     with column:
                         with st.container(key=f"delivery-total-{key}"):

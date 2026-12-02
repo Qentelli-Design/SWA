@@ -68,7 +68,7 @@ ORG Structure shows the reporting tree below Siva Rao Kompella S V. Reporting re
 that cannot be connected to that tree are shown separately under their listed managers, and
 resources with no reporting manager are listed separately. Rebadge resources remain excluded.
 
-Set `CCC_RESOURCES_FILE_PATH`, `TEAM_STRUCTURE_FILE_PATH`, `ORG_STRUCTURE_FILE_PATH`, `PROJECT_DELIVERY_STATUS_FILE_PATH`, or `CCC_RESOURCE_SKILLSET_FILE_PATH` to override the default workbook paths. Set `SWA_BRAND_IMAGE_PATH` or `SWA_IMAGE_PATH` to override image paths. Team Structure defaults to `excel/CCC_Resources Concourse (12-01-26).xlsx`.
+Set `CCC_RESOURCES_FILE_PATH`, `TEAM_STRUCTURE_FILE_PATH`, `ORG_STRUCTURE_FILE_PATH`, `PROJECT_DELIVERY_STATUS_FILE_PATH`, or `CCC_RESOURCE_SKILLSET_FILE_PATH` to override the default workbook paths. Set `SWA_BRAND_IMAGE_PATH` or `SWA_IMAGE_PATH` to override image paths. Team Structure defaults to `excel/CCC_Resources Concourse.xlsx`.
 
 ## Deploy
 

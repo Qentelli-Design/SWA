@@ -16,8 +16,8 @@
         .st-key-delivery-nav-governance { --card-edge: #1e4e8c; --card-tint: #eaf0f8; }
         .st-key-delivery-navigation [data-testid="stButton"] button { min-height: 3.25rem; padding: 0.4rem 0.75rem; }
         .st-key-delivery-navigation [data-testid="stButton"] button p { font-size: 0.9rem !important; letter-spacing: 0.02em; line-height: 1.2; }
-        .st-key-delivery-risk-navigation button[kind], .st-key-delivery-portfolio-navigation button[kind] { border: 1px solid #d5dee6; border-top: 3px solid #1f4e79; border-radius: 8px; font-weight: 600; min-height: 60px; }
-        .st-key-delivery-risk-navigation [data-testid="stButton"] button p { font-size: calc(0.92rem + 3px) !important; }
+        .st-key-delivery-risk-navigation button[kind], .st-key-delivery-portfolio-navigation button[kind] { align-items: center; border: 1px solid #d5dee6; border-top: 2px solid #1f4e79; border-radius: 6px; display: flex; font-weight: 600; justify-content: center; min-height: 34px; height: 34px; max-height: 34px; padding: 0 0.5rem; }
+        .st-key-delivery-risk-navigation [data-testid="stButton"] button p { display: block; font-size: 0.78rem !important; line-height: 1; margin: 0; padding: 0; }
         .st-key-delivery-risk-navigation button[kind="secondary"], .st-key-delivery-portfolio-navigation button[kind="secondary"] { background: #ffffff; color: #12263f; }
         .st-key-delivery-risk-navigation button[kind="secondary"]:hover, .st-key-delivery-portfolio-navigation button[kind="secondary"]:hover { background: #e8eef4; border-color: #1f4e79; color: #12263f; }
         .st-key-delivery-risk-navigation button[kind="primary"], .st-key-delivery-portfolio-navigation button[kind="primary"] { background: #1f4e79; border-color: #1f4e79; color: #ffffff; }

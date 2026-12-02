@@ -112,7 +112,7 @@ render_project_delivery_status({str(self.path)!r})
         self.assertEqual(app.segmented_control[0].value, "C&C")
         self.assertFalse(app.tabs)
         self.assertEqual([(metric.label, metric.value) for metric in app.metric], [
-            ("Total products", "1"), ("Total releases", "2"), ("Total risks", "1"),
+            ("Total Products", "1"), ("Total Releases", "2"), ("Total Risks", "1"),
         ])
         summary = "\n".join(item.value for item in app.markdown)
         self.assertIn("Product", summary)
@@ -163,7 +163,7 @@ render_project_delivery_status({str(self.path)!r})
         other.button(key="delivery_section_Active Releases").click().run()
         other.segmented_control[0].set_value("C360 and Other Products").run()
         self.assertEqual([(metric.label, metric.value) for metric in other.metric], [
-            ("Total products", "4"), ("Total releases", "4"), ("Total risks", "1"),
+            ("Total Products", "4"), ("Total Releases", "4"), ("Total Risks", "1"),
         ])
         other_summary = "\n".join(item.value for item in other.markdown)
         self.assertIn("No risks", other_summary)
