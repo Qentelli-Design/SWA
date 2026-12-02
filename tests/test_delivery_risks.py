@@ -74,19 +74,27 @@ render_project_delivery_status({str(self.path)!r})
         app = self.app()
         app.button(key="delivery_section_Risks").click().run()
         self.assertFalse(app.exception)
+        self.assertFalse(any("<h1 class='delivery-title'>Risks</h1>" in item.value for item in app.markdown))
+        section_tabs = ("Active Releases", "Risks", "Governance")
+        self.assertEqual(
+            [app.button(key=f"delivery_section_{section}").label for section in section_tabs],
+            list(section_tabs),
+        )
+        self.assertEqual(app.button(key="delivery_section_Risks").proto.type, "primary")
         tiles = next(item.value for item in app.markdown if "class='rk-tiles'" in item.value)
-        self.assertLess(tiles.index("Total risks"), tiles.index("With mitigation"))
-        self.assertLess(tiles.index("With mitigation"), tiles.index("Teams affected"))
-        self.assertLess(tiles.index("Teams affected"), tiles.index("No mitigation yet"))
-        self.assertIn("<div class='rk-tile-value'>2</div><div class='rk-tile-label'>With mitigation</div>", tiles)
-        self.assertIn("<div class='rk-tile-value'>2</div><div class='rk-tile-label'>Teams affected</div>", tiles)
+        self.assertLess(tiles.index("Total Risks"), tiles.index("With Mitigation"))
+        self.assertLess(tiles.index("With Mitigation"), tiles.index("Teams Affected"))
+        self.assertLess(tiles.index("Teams Affected"), tiles.index("No Mitigation Yet"))
+        self.assertIn("<div class='rk-tile-value'>2</div><div class='rk-tile-label'>With Mitigation</div>", tiles)
+        self.assertIn("<div class='rk-tile-value'>2</div><div class='rk-tile-label'>Teams Affected</div>", tiles)
         self.assertFalse(app.get("dialog"))
         self.assertFalse(app.dataframe)
         self.assertEqual(len(app.get("plotly_chart")), 1)
         with patch("risks.render_summary_chart", return_value="Alpha"):
             app.run()
         self.assertEqual(len(app.get("dialog")), 1)
-        table = app.dataframe[0].value
+        self.assertFalse(app.dataframe)
+        table = app.table[0].value
         self.assertEqual(table.columns.tolist(), [
             "Product", "Release", "Risk / Challenge Description",
             "Risk Severity", "Mitigation Plan / Next Action",
@@ -95,8 +103,7 @@ render_project_delivery_status({str(self.path)!r})
             ["Alpha", "Release 1", "<Blocked>", "High", "Retest"],
             ["Alpha", "Release 3", "Not provided", "Not provided", "Not provided"],
         ])
-        app.button(key="delivery_back").click().run()
-        self.assertEqual([button.label for button in app.button], ["Active Releases", "Risks", "Governance"])
+        self.assertFalse(any(button.key == "delivery_back" for button in app.button))
 
     def test_empty_and_missing_workbook_errors(self):
         self.write_workbook(empty=True)
@@ -198,18 +205,19 @@ render_project_delivery_status({str(self.path)!r})
         self.assertFalse(app.get("dialog"))
         tiles = next(item.value for item in app.markdown if "class='rk-tiles'" in item.value)
         self.assertEqual(tiles.count("class='rk-tile'"), 3)
-        self.assertIn("<div class='rk-tile-value'>3</div><div class='rk-tile-label'>Total challenges</div>", tiles)
-        self.assertIn("<div class='rk-tile-value'>2</div><div class='rk-tile-label'>With mitigation</div>", tiles)
-        self.assertIn("<div class='rk-tile-value'>2</div><div class='rk-tile-label'>Teams affected</div>", tiles)
-        self.assertLess(tiles.index("Total challenges"), tiles.index("With mitigation"))
-        self.assertLess(tiles.index("With mitigation"), tiles.index("Teams affected"))
-        self.assertTrue(any("Challenges by team" in item.value for item in app.markdown))
+        self.assertIn("<div class='rk-tile-value'>3</div><div class='rk-tile-label'>Total Challenges</div>", tiles)
+        self.assertIn("<div class='rk-tile-value'>2</div><div class='rk-tile-label'>With Mitigation</div>", tiles)
+        self.assertIn("<div class='rk-tile-value'>2</div><div class='rk-tile-label'>Teams Affected</div>", tiles)
+        self.assertLess(tiles.index("Total Challenges"), tiles.index("With Mitigation"))
+        self.assertLess(tiles.index("With Mitigation"), tiles.index("Teams Affected"))
+        self.assertTrue(any("Challenges By Team" in item.value for item in app.markdown))
         self.assertEqual(len(app.get("plotly_chart")), 1)
         self.assertFalse(app.dataframe)
         with patch("risks.render_summary_chart", return_value="Concourse"):
             app.run()
         self.assertEqual(len(app.get("dialog")), 1)
-        table = app.dataframe[0].value
+        self.assertFalse(app.dataframe)
+        table = app.table[0].value
         self.assertEqual(table.columns.tolist(), ["Product", "Challenge", WORKAROUND_COLUMN])
         self.assertEqual(table.values.tolist(), [["Concourse", "Concourse challenge", "Not provided"]])
         self.assertEqual(next(item.value for item in app.markdown if "class='rk-tiles'" in item.value), tiles)
@@ -257,9 +265,9 @@ _render_other_challenges({str(self.path)!r})
         ).run()
         self.assertFalse(app.exception)
         tiles = next(item.value for item in app.markdown if "class='rk-tiles'" in item.value)
-        self.assertIn("<div class='rk-tile-value'>4</div><div class='rk-tile-label'>Total challenges</div>", tiles)
-        self.assertIn("<div class='rk-tile-value'>2</div><div class='rk-tile-label'>With mitigation</div>", tiles)
-        self.assertIn("<div class='rk-tile-value'>1</div><div class='rk-tile-label'>Teams affected</div>", tiles)
+        self.assertIn("<div class='rk-tile-value'>4</div><div class='rk-tile-label'>Total Challenges</div>", tiles)
+        self.assertIn("<div class='rk-tile-value'>2</div><div class='rk-tile-label'>With Mitigation</div>", tiles)
+        self.assertIn("<div class='rk-tile-value'>1</div><div class='rk-tile-label'>Teams Affected</div>", tiles)
 
     def test_challenge_rows_are_excluded_from_risks_even_with_risk_fields(self):
         frame = pd.DataFrame(self.rows, columns=CHALLENGE_COLUMNS)

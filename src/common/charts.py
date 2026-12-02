@@ -69,7 +69,7 @@ def render_summary_chart(
         hovertemplate=f"%{{y}}<br>{value_column}: %{{x}}<extra></extra>",
     )
     chart.update_layout(
-        height=(min(760, 110 + len(visible) * 52) if compact
+        height=(min(520, 70 + len(visible) * 40) if compact
                 else max(420, min(760, 170 + len(visible) * 38))),
         margin=dict(l=10, r=45, t=20, b=20),
         xaxis_title=value_column,
@@ -79,29 +79,31 @@ def render_summary_chart(
         paper_bgcolor="rgba(0,0,0,0)",
         font=dict(family="DM Sans, Arial, sans-serif"),
     )
+    if selection_key is not None:
+        chart.update_layout(clickmode="event+select")
     if corporate:
-        font = dict(family="DM Sans, Arial, sans-serif", color="#1f2d3d", size=13)
+        font = dict(family="DM Sans, Arial, sans-serif", color="#1f4e79", size=13)
         chart.update_traces(
-            marker=dict(color=accent, line=dict(color="#0b2540", width=1)),
-            textfont=dict(size=13, color="#0b2540"),
+            marker=dict(color=accent, line=dict(color="#0b2540", width=1), cornerradius=5),
+            textfont=dict(size=13, color="#000000"),
             width=0.62,
         )
         chart.update_layout(
             font=font,
             margin=dict(l=10, r=50, t=10, b=10),
             xaxis=dict(
-                title=dict(text=value_column, font=dict(size=12, color="#5b6b7b")),
+                title=dict(text=value_column, font=dict(size=12, color="#000000")),
                 showgrid=True,
                 gridcolor="#e6ebf0",
                 zeroline=False,
                 showline=True,
                 linecolor="#cfd8e0",
-                tickfont=dict(size=12, color="#5b6b7b"),
+                tickfont=dict(size=12, color="#000000"),
             ),
             yaxis=dict(
                 showline=True,
                 linecolor="#cfd8e0",
-                tickfont=dict(size=13, color="#1f2d3d"),
+                tickfont=dict(size=13, color="#1f4e79", weight="bold"),
             ),
         )
         if compact or visible[value_column].max() <= 5:

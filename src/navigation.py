@@ -1,4 +1,4 @@
-"""Landing page, section selection, and the shared back-navigation sidebar."""
+"""Landing page, section selection, and shared page headers."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 import streamlit as st
 
 from common.styles import inject_css
-from config import BRAND_IMAGE_PATH, SWA_IMAGE_PATH
+from config import APP_TITLE, BRAND_IMAGE_PATH, SWA_IMAGE_PATH
 
 SECTIONS: tuple[str, ...] = (
     "Project Delivery Status",
@@ -23,9 +23,6 @@ SECTIONS: tuple[str, ...] = (
     "Billability",
 )
 
-_HEADERLESS_SECTIONS = frozenset(
-    {"Team Structure", "ORG Structure", "Project Delivery Status", "BAU Performance"}
-)
 _SECTION_STATE = "dashboard_section"
 DELIVERY_VIEW_STATE = "project_delivery_view"
 _IMAGE_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
@@ -77,18 +74,7 @@ _SECTION_ICONS = {
 
 def render_landing() -> None:
     inject_css("landing.css")
-    with st.container(key="landing-hero"):
-        logo_left, title_column, logo_right = st.columns([1, 4, 1], vertical_alignment="center")
-        with logo_left:
-            if BRAND_IMAGE_PATH.is_file():
-                _render_logo(BRAND_IMAGE_PATH, 100)
-        with title_column:
-            st.markdown('<h1 class="landing-title">SWA Engagement - QMO</h1>', unsafe_allow_html=True)
-        with logo_right:
-            if SWA_IMAGE_PATH.is_file():
-                _render_logo(SWA_IMAGE_PATH, 100)
-
-    st.space(10)
+    _render_page_header(APP_TITLE, "home", landing=True)
     with st.container(key="navigation-grid"):
         for row_index, row_sections in enumerate(_NAV_ROWS):
             if row_index:
@@ -108,26 +94,40 @@ def render_landing() -> None:
                         )
 
 
+def _render_page_header(
+    title: str,
+    section_key: str,
+    landing: bool = False,
+) -> None:
+    with st.container(key=f"section-heading-{section_key}"):
+        home_column, title_column, logo_column = st.columns(
+            [1.3, 4, 1.3],
+            vertical_alignment="center",
+            wrap=False,
+        )
+        if landing:
+            with home_column:
+                if BRAND_IMAGE_PATH.is_file():
+                    _render_logo(BRAND_IMAGE_PATH, 100)
+        else:
+            with home_column:
+                st.button(
+                    "Home",
+                    key="return-home",
+                    icon=":material/home:",
+                    type="primary",
+                    width="stretch",
+                    on_click=select_section,
+                    args=(None,),
+                )
+        with title_column:
+            st.title(title)
+        with logo_column:
+            right_logo_path = SWA_IMAGE_PATH if landing else BRAND_IMAGE_PATH
+            if right_logo_path.is_file():
+                _render_logo(right_logo_path, 100 if landing else 90)
+
+
 def render_section_header(selected_section: str) -> None:
-    if selected_section in _HEADERLESS_SECTIONS:
-        return
-    if selected_section == "Attrition":
-        with st.container(key="attrition-heading"):
-            st.title(selected_section)
-    else:
-        st.title(selected_section)
-
-
-def render_sidebar() -> None:
-    with st.sidebar:
-        with st.container(key="sidebar-brand"):
-            if BRAND_IMAGE_PATH.is_file():
-                _render_logo(BRAND_IMAGE_PATH, 90)
-            st.button(
-                "Return to Home",
-                key="return-home",
-                width="stretch",
-                type="secondary",
-                on_click=select_section,
-                args=(None,),
-            )
+    section_key = selected_section.casefold().replace(" ", "-")
+    _render_page_header(selected_section, section_key)

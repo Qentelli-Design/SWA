@@ -39,17 +39,23 @@ Shared helpers live in `src/common/`: `excel.py` (cached workbook reads), `deliv
 
 - `excel/CCC_Resources.xlsx`: Billability, Team Structure, ORG Structure, Attrition, and Quick Links. Billability groups distinct resource names by `Billable`; selecting a bar opens a downloadable list of resource names and products from `Resource List`. A resource with multiple products can appear more than once in the list. Attrition reads the `Attrition` sheet and groups records by `Resource Status`. Quick Links uses the `Sharepoint links` sheet with `Folder or File name` and `Link` columns; each Link cell needs an Excel hyperlink target.
 - `excel/CCC_Resource_Skillset.xlsx`: Skills, with `Resource List` and `Skill Categories` sheets. The default team-wise view lists products and each resource's skills; the category view provides the existing category and skill drill-down. Resources without a product appear under Unassigned.
-- `excel/Product_Status_Report.xlsx`: Project Delivery Status offers Active Releases, Risks, and a Governance placeholder. Active Releases and Risks open separate views with a back button. Active Releases reads the `CCC` and `Concourse` sheets, groups rows by `Portfolio` and `Team`, and displays Product, Release and Progress; confirmed risks are highlighted red. These labels also appear in related CSV exports, while the workbook retains its original column names. Risks contains Risks and Other Challenges navigation buttons, each limited to rows where `Lead Confirms Risk? (Yes/No)` is Yes. Rows with a populated other-challenge or workaround field appear only in Other Challenges, even if they also contain risk details. Both views show summary counts and a team chart. Selecting a bar opens that team's details: Risks shows Product, Release, description, severity and mitigation; Other Challenges shows Product, challenge and workaround. Missing values are shown as Not provided. The views provide CSV downloads.
+- `excel/Product_Status_Report.xlsx`: Project Delivery Status offers Active Releases, Risks, and a Governance placeholder. These tabs switch their content inline on the same page; clicking the selected tab again hides its content. Active Releases reads the `CCC` and `Concourse` sheets, filters by portfolio, and summarizes product, release, and confirmed-risk counts in a product table. Selecting a product opens its releases and progress, with confirmed risks highlighted red; the view provides a portfolio-scoped CSV download. Display labels also appear in CSV exports, while workbook column names remain unchanged. Risks contains Risks and Other Challenges navigation buttons, each limited to rows where `Lead Confirms Risk? (Yes/No)` is Yes. Rows with a populated other-challenge or workaround field appear only in Other Challenges, even if they also contain risk details. Both views show summary counts and a team chart. Selecting a bar opens that team's details: Risks shows Product, Release, description, severity and mitigation; Other Challenges shows Product, challenge and workaround. Missing values are shown as Not provided. The views provide CSV downloads.
 
 The dashboard also reads `assets/Qentelli.jpg` and `assets/swa.jpg` when present.
 
-On the delivery health page, the header actions show and download releases for the selected portfolio.
+Active Releases provides portfolio selection, total product/release/risk metrics, and product-level release summaries.
 Risk and challenge team charts use a compact responsive layout; selecting a bar opens the team's details.
 
 Team Structure groups product resources by the `Resource List` sheet's `Portfolio` column:
 `CCC` appears under C&C, `Concourse` under Concourse, and all other values under C360 and
-Other Products. Product details contain only rows from the selected group; the summary and
-C&C leadership remain overall.
+Other Products. Product details contain only rows from the selected group, while C&C leadership
+remains overall. Summary tiles show selected-group counts, or overall counts when
+no portfolio is selected.
+Use the left rail to expand one portfolio; none is expanded initially. Selecting a product
+displays its details below the leadership chart in Lead, OnSite Team, and OffShore Team
+columns. For Concourse products with
+sub-products, select a listed sub-product to display its details; products without
+sub-products show their details when selected.
 The dashboard displays the `CCC` portfolio as C&C, including delivery and attrition views
 and delivery CSV exports; workbook sheet names and source values remain unchanged.
 Product Delivery Structure displays names from `Qentelli Mail ID`, replacing dots with spaces
@@ -62,7 +68,7 @@ ORG Structure shows the reporting tree below Siva Rao Kompella S V. Reporting re
 that cannot be connected to that tree are shown separately under their listed managers, and
 resources with no reporting manager are listed separately. Rebadge resources remain excluded.
 
-Set `CCC_RESOURCES_FILE_PATH`, `ORG_STRUCTURE_FILE_PATH`, `PROJECT_DELIVERY_STATUS_FILE_PATH`, or `CCC_RESOURCE_SKILLSET_FILE_PATH` to override the default workbook paths. Set `SWA_BRAND_IMAGE_PATH` or `SWA_IMAGE_PATH` to override image paths.
+Set `CCC_RESOURCES_FILE_PATH`, `TEAM_STRUCTURE_FILE_PATH`, `ORG_STRUCTURE_FILE_PATH`, `PROJECT_DELIVERY_STATUS_FILE_PATH`, or `CCC_RESOURCE_SKILLSET_FILE_PATH` to override the default workbook paths. Set `SWA_BRAND_IMAGE_PATH` or `SWA_IMAGE_PATH` to override image paths. Team Structure defaults to `excel/CCC_Resources Concourse.xlsx`.
 
 ## Deploy
 

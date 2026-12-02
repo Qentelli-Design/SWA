@@ -1,10 +1,40 @@
-        .rk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.7rem; margin: 0.4rem 0 1rem; }
-        .rk-tile { background: #ffffff; border: 1px solid #d5dee6; border-left: 4px solid #1f4e79; border-radius: 8px; padding: 0.55rem 0.8rem; box-shadow: 0 1px 4px rgba(15, 37, 64, 0.07); }
+        .st-key-delivery-risks-page {
+            background: #dbe9f6;
+            border: 2px solid #1f4e79;
+            border-radius: 10px;
+            box-sizing: border-box;
+            padding: 0.75rem 1rem 1rem;
+        }
+        .rk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.35rem; margin: 0.2rem 0 0.55rem; }
+        .rk-tile { background: #ffffff; border: 1px solid #d5dee6; border-left: 3px solid #1f4e79; border-radius: 6px; min-height: 46px; padding: 0.25rem 0.4rem; box-shadow: 0 1px 3px rgba(15, 37, 64, 0.07); }
         .rk-tile:nth-child(2) { border-left-color: #2f7d4f; }
         .rk-tile:nth-child(3) { border-left-color: #b45309; }
         .rk-tile:nth-child(4) { border-left-color: #b42318; }
-        .rk-tile-value { color: #0b2540; font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
-        .rk-tile-label { color: #5b6b7b; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+        .rk-tile-value { color: #0b2540; font-size: 1.05rem; font-weight: 800; line-height: 1.05; }
+        .rk-tile-label { color: #1f4e79; font-size: 0.62rem; font-weight: 700; letter-spacing: 0; text-transform: capitalize; }
 
-        .rk-section { color: #0b2540; font-size: 1.05rem; font-weight: 700; margin: 1.1rem 0 0.5rem; padding-bottom: 0.3rem; border-bottom: 2px solid #d5dee6; }
-        .st-key-risk-team-breakdown { max-width: 720px; width: 100%; }
+        .rk-section { color: #1f4e79; font-size: 1.05rem; font-weight: 700; margin: 1.1rem 0 0.5rem; padding-bottom: 0.3rem; border-bottom: 2px solid #d5dee6; }
+        .st-key-risk-team-breakdown { max-width: 620px; width: 100%; }
+        .st-key-risk-team-breakdown .js-plotly-plot .nsewdrag { cursor: pointer !important; }
+        .st-key-risk-details-table table {
+            border-collapse: collapse !important;
+            font-family: 'DM Sans', sans-serif !important;
+            font-size: 0.75rem !important;
+            width: 100% !important;
+        }
+        .st-key-risk-details-table th,
+        .st-key-risk-details-table td {
+            border: 1px solid #d5dee6 !important;
+            font-family: 'DM Sans', sans-serif !important;
+            padding: 0.35rem 0.5rem !important;
+        }
+        .st-key-risk-details-table th {
+            color: #12263f !important;
+            font-size: 0.82rem !important;
+            font-weight: 700 !important;
+            text-align: left !important;
+        }
+        [data-testid="stDialog"] [role="dialog"] {
+            border: 2px solid #1f4e79 !important;
+            border-radius: 12px !important;
+        }

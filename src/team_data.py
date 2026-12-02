@@ -19,6 +19,8 @@ REQUIRED_COLUMNS = [
     "Reporting Manager",
 ]
 DETAIL_COLUMNS = ["Qentelli ID", "Qentelli Mail ID", "Qentelli DOJ", "Qentelli Designation"]
+SUB_PRODUCT_COLUMN = "Sub- Product"
+LEAD_COLUMN = "Lead"
 CONSULTANT_DESIGNATION = "q consultant"
 PRIMARY_PORTFOLIO = "CCC"
 CONCOURSE_PORTFOLIO = "Concourse"
@@ -62,10 +64,14 @@ def _load_team_data(file_path: str, mtime_ns: int, size: int) -> pd.DataFrame:
     for column in DETAIL_COLUMNS:
         if column not in frame.columns:
             frame[column] = ""
+    if SUB_PRODUCT_COLUMN not in frame.columns:
+        frame[SUB_PRODUCT_COLUMN] = ""
+    if LEAD_COLUMN not in frame.columns:
+        frame[LEAD_COLUMN] = ""
     frame["Qentelli DOJ"] = pd.to_datetime(frame["Qentelli DOJ"], errors="coerce").dt.strftime("%d %b %Y")
-    frame = frame[REQUIRED_COLUMNS + DETAIL_COLUMNS].dropna(how="all").copy()
-    for column in REQUIRED_COLUMNS + DETAIL_COLUMNS:
-        frame[column] = frame[column].fillna("").astype(str).str.strip()
+    frame = frame[REQUIRED_COLUMNS + [SUB_PRODUCT_COLUMN, LEAD_COLUMN] + DETAIL_COLUMNS].dropna(how="all").copy()
+    for column in REQUIRED_COLUMNS + [SUB_PRODUCT_COLUMN, LEAD_COLUMN] + DETAIL_COLUMNS:
+        frame[column] = frame[column].where(frame[column].notna(), "").astype(str).str.strip()
     frame["Location Normalized"] = frame["Location"].map(_normalize_location)
     frame["Is Consultant"] = frame["Qentelli Designation"].str.casefold().eq(CONSULTANT_DESIGNATION)
     return frame.reset_index(drop=True)
@@ -96,7 +102,16 @@ def get_product_team(frame: pd.DataFrame) -> pd.DataFrame:
 def get_portfolio_team(frame: pd.DataFrame, group: str) -> pd.DataFrame:
     """Return non-governance resource rows belonging to the selected portfolio group."""
     team = get_product_team(frame)
-    portfolios = team["Portfolio"].str.strip().str.casefold()
+    return team.loc[_portfolio_mask(team, group)].copy()
+
+
+def get_portfolio_members(frame: pd.DataFrame, group: str) -> pd.DataFrame:
+    """Return all resource rows, including governance, belonging to a portfolio group."""
+    return frame.loc[_portfolio_mask(frame, group)].copy()
+
+
+def _portfolio_mask(frame: pd.DataFrame, group: str) -> pd.Series:
+    portfolios = frame["Portfolio"].str.strip().str.casefold()
     primary = portfolios.eq(PRIMARY_PORTFOLIO.casefold())
     concourse = portfolios.eq(CONCOURSE_PORTFOLIO.casefold())
     if group == PORTFOLIO_GROUPS[0]:
@@ -107,12 +122,21 @@ def get_portfolio_team(frame: pd.DataFrame, group: str) -> pd.DataFrame:
         mask = ~(primary | concourse)
     else:
         raise ValueError(f"Unknown portfolio group: {group}")
-    return team[mask].copy()
+    return mask
 
 
 def get_products(frame: pd.DataFrame) -> list[str]:
     products = frame.loc[frame["Product"].ne(""), "Product"].unique()
     return sorted(products.tolist(), key=str.casefold)
+
+
+def get_sub_products(frame: pd.DataFrame, product: str) -> list[str]:
+    """Return the non-empty sub-products listed for a product."""
+    if SUB_PRODUCT_COLUMN not in frame.columns:
+        return []
+    product_rows = frame.loc[frame["Product"].eq(product), SUB_PRODUCT_COLUMN]
+    sub_products = product_rows.loc[product_rows.ne("")]
+    return sorted(sub_products.unique().tolist(), key=str.casefold)
 
 
 def get_leadership_hierarchy(governance: pd.DataFrame) -> dict:
@@ -165,8 +189,8 @@ def build_team_metrics(frame: pd.DataFrame) -> list[tuple[str, int]]:
         ("Onsite", len(onsite)),
         ("Offshore", len(offshore)),
         ("Governance", len(governance)),
-        ("Onsite leads", int(onsite["Role"].str.casefold().str.contains("lead onsite").sum())),
-        ("Offshore leads", int(offshore["Role"].str.casefold().str.contains("lead offshore").sum())),
+        ("Onsite leads", int(onsite[LEAD_COLUMN].str.strip().str.casefold().replace("", pd.NA).nunique())),
+        ("Offshore leads", int(offshore[LEAD_COLUMN].str.strip().str.casefold().replace("", pd.NA).nunique())),
         ("Q Consultants", int(product_team["Is Consultant"].sum())),
     ]
 

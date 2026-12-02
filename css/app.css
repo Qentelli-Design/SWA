@@ -16,9 +16,13 @@
     }
 
     [data-testid="stAppViewContainer"] .block-container {
-        max-width: 1500px;
+        max-width: none;
         padding-top: calc(0.85rem + 40px) !important;
         padding-bottom: 0.65rem;
+    }
+
+    .stApp:has(.st-key-section-heading-home) [data-testid="stAppViewContainer"] .block-container {
+        padding-top: 1.75rem !important;
     }
 
     [data-testid="stHeader"] {
@@ -60,7 +64,6 @@
     }
 
     .stApp h1,
-    .stApp .landing-title,
     .stApp .delivery-title,
     .stApp .org-title,
     .stApp .page-title {
@@ -70,7 +73,85 @@
         letter-spacing: 0;
     }
 
-    .st-key-attrition-heading h1 { text-align: center; }
+    .stApp:has(.st-key-section-heading-attrition) [data-testid="stSidebar"],
+    .stApp:has(.st-key-section-heading-attrition) [data-testid="collapsedControl"] {
+        display: none;
+    }
+
+    [class*="st-key-section-heading-"] {
+        background: #1b2d81;
+        border: 1px solid #dfe7e9;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(15, 37, 64, 0.08);
+        margin-bottom: 1.25rem;
+        padding: 0.1rem 0.75rem;
+    }
+
+    [class*="st-key-section-heading-"] h1 {
+        color: #ffffff;
+        margin: 0 !important;
+        padding: 0 !important;
+        text-align: center;
+    }
+
+    .st-key-section-heading-home {
+        background: #1b2d81;
+        border: 1px solid #dfe7e9;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(15, 37, 64, 0.08);
+        margin-bottom: 0;
+        padding: 0.1rem 0.75rem;
+    }
+
+    .st-key-section-heading-home h1 {
+        color: #ffffff;
+    }
+
+    [class*="st-key-section-heading-"] [data-testid="stMarkdownContainer"] {
+        margin-bottom: 0 !important;
+    }
+
+    [class*="st-key-section-heading-"] [data-testid="stButton"] button {
+        min-width: 70px;
+        min-height: 32px;
+    }
+
+    [class*="st-key-section-heading-"] [data-testid="stMarkdownContainer"]:has(.brand-logo) {
+        line-height: 0;
+    }
+
+    [class*="st-key-section-heading-"] [data-testid="stMarkdownContainer"]:has(.brand-logo) p {
+        margin: 0;
+        padding: 0;
+    }
+
+    [class*="st-key-section-heading-"] [data-testid="stColumn"]:has(.brand-logo) [data-testid="stVerticalBlock"] {
+        align-items: center;
+        gap: 0;
+        justify-content: right;
+    }
+
+    [class*="st-key-section-heading-"] .brand-logo {
+        display: block;
+        margin: 0 auto;
+        max-height: 40px;
+        object-fit: contain;
+    }
+
+    .st-key-section-heading-home .brand-logo {
+        max-height: 56px;
+    }
+
+    @media (max-width: 640px) {
+        .st-key-section-heading-home .brand-logo {
+            max-height: 48px;
+            max-width: 80px;
+        }
+
+        .st-key-section-heading-home h1 {
+            font-size: 1.1rem !important;
+        }
+    }
 
     [data-testid="stDialog"] h2 strong { font-weight: 700 !important; }
 
@@ -94,29 +175,6 @@
         letter-spacing: 0;
     }
 
-    .landing-title {
-        color: #1b3440;
-        font-family: var(--app-font);
-        font-size: var(--main-heading-size);
-        font-weight: 700;
-        margin: 0;
-        padding-top: 0.35rem;
-        padding-bottom: 0.25rem;
-        position: relative;
-        text-align: center;
-    }
-
-    .landing-title::after {
-        background: #087f8c;
-        border-radius: 2px;
-        content: "";
-        display: block;
-        height: 3px;
-        margin: 0.5rem auto 0;
-        width: 3.25rem;
-    }
-
-    .stApp .landing-title { font-size: 1.755rem !important; }
     .stApp .delivery-card-title { font-size: 1.0125rem !important; }
     .stApp .org-root-name { font-size: 1.1475rem !important; }
 
@@ -163,6 +221,31 @@
     [data-testid="stButton"] button[kind="primary"]:hover {
         background: #075f69;
         border-color: #075f69;
+    }
+
+    .stApp .st-key-return-home [data-testid="stBaseButton-primary"],
+    .stApp .st-key-delivery-header-back [data-testid="stBaseButton-primary"] {
+        background: linear-gradient(120deg, #0b4a96, #07366f);
+        border: 1px solid #07366f;
+        border-radius: 7px;
+        box-shadow: 0 2px 6px rgba(7, 54, 111, 0.18);
+        color: #ffffff;
+        height: 1.55rem;
+        justify-content: flex-start;
+        min-height: 1.55rem;
+        padding: 0.12rem 0.4rem;
+    }
+
+    .stApp .st-key-return-home [data-testid="stBaseButton-primary"] p,
+    .stApp .st-key-delivery-header-back [data-testid="stBaseButton-primary"] p {
+        color: #ffffff !important;
+        font-size: 0.73rem !important;
+    }
+
+    .stApp .st-key-return-home [data-testid="stBaseButton-primary"]:hover,
+    .stApp .st-key-delivery-header-back [data-testid="stBaseButton-primary"]:hover {
+        background: linear-gradient(120deg, #0a4286, #062c60);
+        border-color: #062c60;
     }
 
     [data-testid="stButton"] button:focus-visible {
@@ -228,7 +311,7 @@
     .st-key-summary-chart-card {
         border: 1px solid #cfd8e0;
         border-top: 4px solid #1f4e79;
-        border-radius: 8px;
+        border-radius: 12px;
         background: #ffffff;
         padding: 0.6rem 0.9rem;
         box-shadow: 0 2px 8px rgba(15, 37, 64, 0.08);

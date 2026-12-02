@@ -11,7 +11,12 @@ from streamlit.testing.v1 import AppTest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import project_delivery_status
-from project_delivery_status import format_progress, load_delivery_activities, select_portfolio
+from project_delivery_status import (
+    format_progress,
+    load_delivery_activities,
+    select_portfolio,
+    summarize_products,
+)
 
 
 class ProjectDeliveryStatusTests(unittest.TestCase):
@@ -50,6 +55,14 @@ class ProjectDeliveryStatusTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unknown portfolio"):
             select_portfolio(frame, "Unknown")
 
+    def test_product_summary_counts_releases_and_confirmed_risks(self):
+        frame = select_portfolio(load_delivery_activities(str(self.path)), "C&C")
+        summary = summarize_products(frame)
+        self.assertEqual(summary[["Product", "Releases", "Risks"]].to_dict("records"), [
+            {"Product": "Shared", "Releases": 2, "Risks": 1},
+        ])
+        self.assertEqual(summary.loc[0, "Risk indicator"], "ⓘ Risk identified")
+
     def test_missing_columns_and_workbook_are_reported(self):
         self.write_workbook(missing_column="Status (Source)")
         with self.assertRaisesRegex(ValueError, "CCC.*Status \\(Source\\)"):
@@ -86,36 +99,58 @@ render_project_delivery_status({str(self.path)!r})
         self.assertFalse(app.exception)
         app.button(key="delivery_section_Active Releases").click().run()
         self.assertFalse(app.exception)
-        self.assertFalse(any("SWA delivery overview" in item.value for item in app.markdown))
-        self.assertFalse(any("Explore release activities and confirmed risks by portfolio and team."
-                             in item.value for item in app.caption))
-        self.assertEqual([app.button(key=f"delivery_portfolio_{index}").label for index in range(3)],
-                         ["C&C", "C360 and Other Products", "Concourse"])
-        self.assertEqual([app.button(key=f"delivery_portfolio_{index}").proto.type for index in range(3)],
-                         ["primary", "secondary", "secondary"])
+        section_tabs = ("Active Releases", "Risks", "Governance")
+        self.assertEqual(
+            [app.button(key=f"delivery_section_{section}").label for section in section_tabs],
+            list(section_tabs),
+        )
+        self.assertEqual(
+            [app.button(key=f"delivery_section_{section}").proto.type for section in section_tabs],
+            ["primary", "secondary", "secondary"],
+        )
+        self.assertEqual(app.segmented_control[0].options, ["C&C", "C360 and Other Products", "Concourse"])
+        self.assertEqual(app.segmented_control[0].value, "C&C")
         self.assertFalse(app.tabs)
-        self.assertFalse(any(caption.value.startswith("Portfolio:") for caption in app.caption))
+        self.assertEqual([(metric.label, metric.value) for metric in app.metric], [
+            ("Total Products", "1"), ("Total Releases", "2"), ("Total Risks", "1"),
+        ])
+        summary = "\n".join(item.value for item in app.markdown)
+        self.assertIn("Product", summary)
+        self.assertIn("Risk indicator", summary)
+        self.assertIn("Risk identified", summary)
+        self.assertIn(
+            "Click on the Product for release details.",
+            "\n".join(item.value for item in app.markdown),
+        )
+        self.assertEqual(app.button(key="delivery_details_0_0").label, "Shared")
         self.assertEqual(app.button(key="delivery_view_all_0").label, "View all releases (2)")
-        button_keys = [button.key for button in app.button]
-        self.assertLess(button_keys.index("delivery_view_all_0"), button_keys.index("delivery_portfolio_0"))
-        self.assertLess(button_keys.index("delivery_portfolio_2"), button_keys.index("delivery_details_0_0"))
-        card_summaries = "\n".join(item.value for item in app.markdown)
-        self.assertIn("delivery-divider delivery-portfolio-divider", card_summaries)
-        self.assertIn("<strong>2</strong> Releases", card_summaries)
-        self.assertIn("<strong>1</strong> Risks", card_summaries)
-        self.assertIn("delivery-summary-count delivery-risk-count", card_summaries)
         app.button(key="delivery_details_0_0").click().run()
         self.assertFalse(app.exception)
-        self.assertIn("Confirmed risks are highlighted in red.", [item.value for item in app.caption])
-        ccc = app.dataframe[0].value
+        self.assertFalse(app.get("dialog"))
+        self.assertIn(
+            "Confirmed risks are highlighted in red.",
+            "\n".join(item.value for item in app.markdown),
+        )
+        ccc = app.table[0].value
         self.assertEqual(ccc.to_dict("records"), [
             {"Product": "Shared", "Release": "Release 1", "Progress": "88%"},
             {"Product": "Shared", "Release": "Release 2", "Progress": "26%"},
         ])
-        styles = app.dataframe[0].proto.arrow_data.styler.styles
+        styles = app.table[0].proto.arrow_data.styler.styles
         self.assertIn("background-color: #fbe5e5", styles)
         self.assertIn("row0_col0", styles)
         self.assertNotIn("row1_col0", styles)
+        app.button(key="delivery_details_0_0").click().run()
+        self.assertFalse(app.table)
+        self.assertNotIn(
+            "Confirmed risks are highlighted in red.",
+            "\n".join(item.value for item in app.markdown),
+        )
+        app.button(key="delivery_details_0_0").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.table[0].value["Release"].tolist(), ["Release 1", "Release 2"])
+        app.button(key="delivery_details_0_0").click().run()
+        self.assertFalse(app.table)
         other = AppTest.from_string(
             f"""
 import sys
@@ -126,19 +161,28 @@ render_project_delivery_status({str(self.path)!r})
 """
         ).run()
         other.button(key="delivery_section_Active Releases").click().run()
-        other.button(key="delivery_portfolio_1").click().run()
-        other_cards = "\n".join(item.value for item in other.markdown)
-        self.assertIn("<strong>0</strong> Risks", other_cards)
-        self.assertIn("delivery-summary-count delivery-risk-count delivery-risk-none", other_cards)
+        other.segmented_control[0].set_value("C360 and Other Products").run()
+        self.assertEqual([(metric.label, metric.value) for metric in other.metric], [
+            ("Total Products", "4"), ("Total Releases", "4"), ("Total Risks", "1"),
+        ])
+        other_summary = "\n".join(item.value for item in other.markdown)
+        self.assertIn("No risks", other_summary)
+        self.assertEqual(
+            [other.button(key=f"delivery_details_1_{index}").label for index in range(4)],
+            ["Shared", "FSSR", "AIS", "Not available"],
+        )
         other.button(key="delivery_view_all_1").click().run()
         self.assertFalse(other.exception)
-        rows = other.dataframe[0].value.to_dict("records")
+        self.assertFalse(other.get("dialog"))
+        rows = other.table[0].value.to_dict("records")
         self.assertEqual(len(rows), 4)
-        self.assertEqual(list(other.dataframe[0].value.columns), ["Product", "Release", "Progress"])
+        self.assertEqual(list(other.table[0].value.columns), ["Product", "Release", "Progress"])
         self.assertEqual(rows[0]["Progress"], "Not available")
         self.assertEqual(rows[1]["Progress"], "100%")
-        self.assertIn("row1_col0", other.dataframe[0].proto.arrow_data.styler.styles)
-        self.assertNotIn("row0_col0", other.dataframe[0].proto.arrow_data.styler.styles)
+        self.assertIn("row1_col0", other.table[0].proto.arrow_data.styler.styles)
+        self.assertNotIn("row0_col0", other.table[0].proto.arrow_data.styler.styles)
+        other.button(key="delivery_view_all_1").click().run()
+        self.assertFalse(other.table)
 
         concourse = AppTest.from_string(
             f"""
@@ -150,22 +194,23 @@ render_project_delivery_status({str(self.path)!r})
 """
         ).run()
         concourse.button(key="delivery_section_Active Releases").click().run()
-        concourse.button(key="delivery_portfolio_2").click().run()
-        self.assertEqual([concourse.button(key=f"delivery_portfolio_{index}").proto.type for index in range(3)],
-                         ["secondary", "secondary", "primary"])
+        concourse.segmented_control[0].set_value("Concourse").run()
         self.assertEqual(concourse.button(key="delivery_view_all_2").label, "View all releases (1)")
-        concourse.button(key="delivery_portfolio_0").click().run()
+        concourse.segmented_control[0].set_value("C&C").run()
         self.assertEqual(concourse.button(key="delivery_view_all_0").label, "View all releases (2)")
-        concourse.button(key="delivery_portfolio_2").click().run()
-        concourse.button(key="delivery_details_2_0").click().run()
+        concourse.segmented_control[0].set_value("Concourse").run()
+        concourse.button(key="delivery_view_all_2").click().run()
         self.assertFalse(concourse.exception)
-        self.assertEqual(list(concourse.dataframe[0].value.columns), ["Product", "Release", "Progress"])
-        self.assertEqual(concourse.dataframe[0].value.iloc[0]["Release"], "Release 7")
-        self.assertIn("row0_col0", concourse.dataframe[0].proto.arrow_data.styler.styles)
+        self.assertEqual(list(concourse.table[0].value.columns), ["Product", "Release", "Progress"])
+        self.assertEqual(concourse.table[0].value.iloc[0]["Release"], "Release 7")
+        self.assertIn("row0_col0", concourse.table[0].proto.arrow_data.styler.styles)
+        concourse.button(key="delivery_view_all_2").click().run()
+        self.assertFalse(concourse.table)
 
-        concourse.button(key="delivery_back").click().run()
+        concourse.session_state["project_delivery_view"] = None
+        concourse.run()
         concourse.button(key="delivery_section_Active Releases").click().run()
-        self.assertEqual(concourse.button(key="delivery_portfolio_0").proto.type, "primary")
+        self.assertEqual(concourse.segmented_control[0].value, "C&C")
 
     def test_empty_group_shows_message(self):
         with pd.ExcelWriter(self.path, engine="openpyxl") as writer:
@@ -186,7 +231,7 @@ render_project_delivery_status({str(self.path)!r})
         ).run()
         self.assertFalse(app.exception)
         app.button(key="delivery_section_Active Releases").click().run()
-        app.button(key="delivery_portfolio_2").click().run()
+        app.segmented_control[0].set_value("Concourse").run()
         self.assertEqual(app.info[0].value, "No activities found for this portfolio.")
 
     def test_delivery_sections_are_dynamic_and_placeholders_do_not_load_workbook(self):
@@ -200,7 +245,7 @@ render_project_delivery_status({str(self.path.parent / "missing.xlsx")!r})
 """
         ).run()
         self.assertFalse(app.exception)
-        self.assertTrue(any("Project Delivery Status</h1>" in item.value for item in app.markdown))
+        self.assertFalse(any("Project Delivery Status</h1>" in item.value for item in app.markdown))
         self.assertEqual([button.label for button in app.button], ["Active Releases", "Risks", "Governance"])
         self.assertEqual([button.proto.type for button in app.button], ["secondary"] * 3)
         self.assertFalse(app.error)
@@ -211,14 +256,24 @@ render_project_delivery_status({str(self.path.parent / "missing.xlsx")!r})
         self.assertFalse(app.error)
         self.assertEqual(app.button(key="delivery_section_Governance").proto.type, "primary")
         self.assertEqual(app.info[0].value, "Governance details will be added later.")
+        app.button(key="delivery_section_Governance").click().run()
+        self.assertIsNone(app.session_state.get("project_delivery_view"))
+        self.assertFalse(app.info)
+        self.assertEqual([button.proto.type for button in app.button], ["secondary"] * 3)
         app.button(key="delivery_section_Active Releases").click().run()
         self.assertIn("Product status workbook not found", app.error[0].value)
-        self.assertTrue(any("SWA Product Delivery Health" in item.value for item in app.markdown))
         self.assertFalse(any("Project Delivery Status</h1>" in item.value for item in app.markdown))
-        app.button(key="delivery_back").click().run()
+        self.assertEqual(
+            [app.button(key=f"delivery_section_{section}").proto.type
+             for section in ("Active Releases", "Risks", "Governance")],
+            ["primary", "secondary", "secondary"],
+        )
+        app.button(key="delivery_section_Active Releases").click().run()
+        self.assertIsNone(app.session_state.get("project_delivery_view"))
+        self.assertIsNone(app.session_state.get("delivery_active_release_details"))
         self.assertFalse(app.error)
-        self.assertTrue(any("Project Delivery Status</h1>" in item.value for item in app.markdown))
         self.assertEqual([button.label for button in app.button], ["Active Releases", "Risks", "Governance"])
+        self.assertEqual([button.proto.type for button in app.button], ["secondary"] * 3)
 
     def test_downloads_are_scoped_to_each_portfolio(self):
         app = AppTest.from_string(
@@ -244,7 +299,9 @@ st.session_state["downloads"] = downloads
                                            ["Release 7"])):
             with self.subTest(portfolio=index):
                 if index:
-                    app.button(key=f"delivery_portfolio_{index}").click().run()
+                    app.segmented_control[0].set_value(
+                        ("C&C", "C360 and Other Products", "Concourse")[index]
+                    ).run()
                 downloads = dict(app.session_state["downloads"])
                 self.assertEqual(list(downloads), [f"delivery_download_{index}"])
                 frame = pd.read_csv(BytesIO(downloads[f"delivery_download_{index}"]))
@@ -266,4 +323,5 @@ render_active_releases({str(self.path)!r})
         ).run()
         self.assertFalse(app.exception)
         self.assertEqual(app.session_state["delivery_selected_portfolio"], "C&C")
+        self.assertEqual(app.segmented_control[0].value, "C&C")
         self.assertEqual(app.button(key="delivery_view_all_0").label, "View all releases (2)")
