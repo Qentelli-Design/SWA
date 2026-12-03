@@ -46,17 +46,21 @@ The dashboard also reads `assets/Qentelli.jpg` and `assets/swa.jpg` when present
 Active Releases provides portfolio selection, total product/release/risk metrics, and product-level release summaries.
 Risk and challenge team charts use a compact responsive layout; selecting a bar opens the team's details.
 
-Baseline Metrics reads `excel/QMO SLA_Baseline_Metrics_CCC.xlsx` for CCC and
-`excel/QMO_Baseline_Metrics_Concourse.xlsx` for Concourse. Select a portfolio and
-then a worksheet to view its monthly activity trends or baseline metric table.
+Baseline Metrics reads `excel/QMO SLA_Baseline_Metrics_CCC.xlsx` for CCC and C360
+(C360 uses the `C360` worksheet), and `excel/QMO_Baseline_Metrics_Concourse.xlsx` for
+Concourse. Portfolio buttons remain visible; selecting one shows only its worksheets. Portfolios
+with a single worksheet open it directly; portfolios with multiple worksheets show a product
+picker. Click the selected portfolio again to return to the portfolio chooser. Monthly activity
+worksheets display trends, while baseline metric worksheets display a table.
 Set `CCC_BASELINE_METRICS_FILE_PATH` or `CONCOURSE_BASELINE_METRICS_FILE_PATH` to override these
 workbooks.
 
 Team Structure groups product resources by the `Resource List` sheet's `Portfolio` column:
 `CCC` appears under C&C, `Concourse` under Concourse, and all other values under C360 and
 Other Products. Product details contain only rows from the selected group, while C&C leadership
-remains overall. Summary tiles show selected-group counts, or overall counts when
-no portfolio is selected.
+remains overall. The leadership chart heading reads `Leadership` when no portfolio is selected
+and shows the selected portfolio's name followed by `Leadership` otherwise. Summary tiles show
+selected-group counts, or overall counts when no portfolio is selected.
 Use the left rail to expand one portfolio; none is expanded initially. Selecting a product
 displays its details below the leadership chart in Lead, OnSite Team, and OffShore Team
 columns. For Concourse products with

@@ -25,8 +25,9 @@ _MONTH_ABBREVIATIONS = (
     "jul", "aug", "sep", "oct", "nov", "dec",
 )
 _CHART_ACCENTS = ("#087f8c", "#d96c38", "#087f8c", "#d96c38", "#087f8c", "#d96c38", "#087f8c")
-_SELECTED_PORTFOLIO_KEY = "baseline_selected_portfolio"
+_SELECTED_PORTFOLIO_KEY = "baseline_active_portfolio"
 _SELECTED_PRODUCT_KEY = "baseline_selected_product_sheet"
+_PORTFOLIOS = ("CCC", "C360", "Concourse")
 
 
 def load_baseline_products(file_path: str) -> tuple[str, ...]:
@@ -156,6 +157,41 @@ def _select_baseline_product(product_sheet: str | None) -> None:
     st.session_state[_SELECTED_PRODUCT_KEY] = product_sheet
 
 
+def _select_baseline_portfolio(portfolio: str) -> None:
+    if st.session_state.get(_SELECTED_PORTFOLIO_KEY) == portfolio:
+        st.session_state.pop(_SELECTED_PORTFOLIO_KEY, None)
+    else:
+        st.session_state[_SELECTED_PORTFOLIO_KEY] = portfolio
+    st.session_state.pop(_SELECTED_PRODUCT_KEY, None)
+
+
+def _render_portfolio_picker(selected_portfolio: str | None) -> None:
+    columns = st.columns(len(_PORTFOLIOS), gap="small")
+    for column, portfolio in zip(columns, _PORTFOLIOS):
+        with column:
+            st.button(
+                portfolio,
+                key=f"baseline-portfolio-{portfolio}",
+                type="secondary",
+                icon=":material/check:" if portfolio == selected_portfolio else None,
+                width="stretch",
+                on_click=_select_baseline_portfolio,
+                args=(portfolio,),
+            )
+
+
+def _render_product_button(column, product: str, product_index: int) -> None:
+    with column:
+        with st.container(key=f"baseline-product-option-{product_index}"):
+            st.button(
+                product,
+                key=f"baseline-select-{product}",
+                width="stretch",
+                on_click=_select_baseline_product,
+                args=(product,),
+            )
+
+
 def _render_product_picker(products: tuple[str, ...]) -> None:
     product_color_rules = "\n".join(
         f".st-key-baseline-product-option-{index} {{ --baseline-product-hue: {360 * index / len(products):.2f}deg; }}"
@@ -163,29 +199,85 @@ def _render_product_picker(products: tuple[str, ...]) -> None:
     )
     inject_css_rules(product_color_rules)
 
-    for start in range(0, len(products), 4):
-        product_row = products[start : start + 4]
+    product_indices = {product: index for index, product in enumerate(products)}
+    product_by_name = {product.casefold(): product for product in products}
+    if "slas" in product_by_name and "kpis" in product_by_name:
+        featured_products = (
+            product_by_name["slas"],
+            product_by_name["kpis"],
+        )
+        with st.container(key="baseline-product-picker-intro"):
+            _, prompt_column, slas_column, kpis_column = st.columns(
+                [1.2, 1.5, 0.55, 0.55],
+                gap="medium",
+                vertical_alignment="center",
+            )
+            with prompt_column:
+                st.markdown(
+                    "<div class='baseline-header baseline-product-prompt'>"
+                    "<p class='baseline-subtitle'>Select a product for details</p>"
+                    "</div>",
+                    unsafe_allow_html=True,
+                )
+            _render_product_button(
+                slas_column,
+                featured_products[0],
+                product_indices[featured_products[0]],
+            )
+            _render_product_button(
+                kpis_column,
+                featured_products[1],
+                product_indices[featured_products[1]],
+            )
+        remaining_products = tuple(
+            product for product in products if product not in featured_products
+        )
+    else:
+        st.markdown(
+            "<div class='baseline-header'>"
+            "<p class='baseline-subtitle'>Select a product for details</p>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        remaining_products = products
+
+    for start in range(0, len(remaining_products), 4):
+        product_row = remaining_products[start : start + 4]
         columns = st.columns(4, gap="medium")
-        for column, (product_index, product) in zip(columns, enumerate(product_row, start=start)):
-            with column:
-                with st.container(key=f"baseline-product-option-{product_index}"):
-                    st.button(
-                        product,
-                        key=f"baseline-select-{product}",
-                        width="stretch",
-                        on_click=_select_baseline_product,
-                        args=(product,),
-                    )
+        for column, product in zip(columns, product_row):
+            _render_product_button(column, product, product_indices[product])
 
 
 def render_baseline_metrics(ccc_file_path: str, concourse_file_path: str) -> None:
-    """Show CCC and Concourse baseline workbooks as portfolio and sheet choices."""
+    """Show CCC, C360, and Concourse baseline metrics as portfolio and sheet choices."""
     inject_css("baseline_metrics.css")
-    portfolio = st.selectbox("Portfolio", ("CCC", "Concourse"), key=_SELECTED_PORTFOLIO_KEY)
-    file_path = {"CCC": ccc_file_path, "Concourse": concourse_file_path}[portfolio]
+    portfolio = st.session_state.get(_SELECTED_PORTFOLIO_KEY)
+    if portfolio not in _PORTFOLIOS:
+        portfolio = None
+        st.session_state.pop(_SELECTED_PORTFOLIO_KEY, None)
+    _render_portfolio_picker(portfolio)
+
+    if portfolio is None:
+        st.markdown(
+            "<div class='baseline-header'>"
+            "<p class='baseline-subtitle'>Select a portfolio to view its products</p>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        return
+
+    file_path = {
+        "CCC": ccc_file_path,
+        "C360": ccc_file_path,
+        "Concourse": concourse_file_path,
+    }[portfolio]
     products = load_baseline_products(file_path)
+    if portfolio == "C360":
+        products = tuple(product for product in products if product.casefold() == "c360")
+    elif portfolio == "CCC":
+        products = tuple(product for product in products if product.casefold() != "c360")
     if not products:
-        st.info(f"No metric sheets were found in the {portfolio} workbook.")
+        st.info(f"No metric sheets were found for {portfolio}.")
         return
 
     selected_product = st.session_state.get(_SELECTED_PRODUCT_KEY)
@@ -194,37 +286,50 @@ def render_baseline_metrics(ccc_file_path: str, concourse_file_path: str) -> Non
         st.session_state[_SELECTED_PRODUCT_KEY] = None
 
     if selected_product is None:
-        st.markdown(
-            "<div class='baseline-header'>"
-            "<h1 class='baseline-title'>BASELINE METRICS</h1>"
-            "<p class='baseline-subtitle'>Select a product or metrics sheet to view baseline performance</p>"
-            "</div>",
-            unsafe_allow_html=True,
-        )
-        _render_product_picker(products)
-        return
+        if len(products) == 1:
+            selected_product = products[0]
+            st.session_state[_SELECTED_PRODUCT_KEY] = selected_product
+        else:
+            _render_product_picker(products)
+            return
 
-    st.button(
-        "All products",
-        key="baseline-all-products",
-        on_click=_select_baseline_product,
-        args=(None,),
-    )
     raw, month_columns = _read_baseline_data_cached(
         *workbook_token(Path(file_path)), selected_product
     )
-    subtitle = (
-        f"Monthly Activity Overview | {month_columns[0]} – {month_columns[-1]}"
+    subtitle_markup = (
+        f"<p class='baseline-subtitle'>Monthly Activity Overview | "
+        f"{escape(month_columns[0])} – {escape(month_columns[-1])}</p>"
         if month_columns
-        else "Baseline metrics"
+        else ""
     )
-    st.markdown(
-        "<div class='baseline-header'>"
-        f"<h1 class='baseline-title'>{escape(selected_product.upper())} — {escape(portfolio.upper())} BASELINE METRICS</h1>"
-        f"<p class='baseline-subtitle'>{escape(subtitle)}</p>"
-        "</div>",
-        unsafe_allow_html=True,
-    )
+    with st.container(key="baseline-detail-toolbar"):
+        heading_markup = (
+            "<div class='baseline-header baseline-detail-header'>"
+            f"<h1 class='baseline-title'>{escape(selected_product.upper())} — {escape(portfolio.upper())} BASELINE METRICS</h1>"
+            f"{subtitle_markup}"
+            "</div>"
+        )
+        if len(products) > 1:
+            back_column, heading_column = st.columns(
+                [1.1, 8],
+                gap="small",
+                vertical_alignment="top",
+            )
+            with back_column:
+                st.button(
+                    "All products",
+                    key="baseline-all-products",
+                    on_click=_select_baseline_product,
+                    args=(None,),
+                    width="stretch",
+                )
+            with heading_column:
+                st.markdown(heading_markup, unsafe_allow_html=True)
+        else:
+            st.markdown(
+                heading_markup,
+                unsafe_allow_html=True,
+            )
 
     if not month_columns:
         if raw.empty:
@@ -244,9 +349,9 @@ def render_baseline_metrics(ccc_file_path: str, concourse_file_path: str) -> Non
 
     st.markdown("<h2 class='baseline-section-heading'>Activity Trends</h2>", unsafe_allow_html=True)
     activities = clean["Activity"].tolist()
-    for start in range(0, len(activities), 2):
-        row_activities = activities[start : start + 2]
-        columns = st.columns(2, gap="medium")
+    for start in range(0, len(activities), 3):
+        row_activities = activities[start : start + 3]
+        columns = st.columns(3, gap="medium")
         for offset, (column, activity_name) in enumerate(zip(columns, row_activities)):
             chart_index = start + offset
             row = clean.loc[clean["Activity"] == activity_name].iloc[0]

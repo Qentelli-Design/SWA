@@ -322,7 +322,13 @@ frame = pd.concat([frame, pd.DataFrame([governance])], ignore_index=True)
                     button.key.startswith("team_portfolio_")
                     for button in self.app.button
                 ))
-                self.assertIn("C&amp;C Leadership", markup)
+                expected_heading = (
+                    "C&amp;C Leadership" if group == "C&C" else f"{group} Leadership"
+                )
+                self.assertIn(
+                    f"<div class='governance-heading'>{expected_heading}</div>",
+                    markup,
+                )
                 self.assertNotIn("product-rail-title", markup)
                 self.assertNotIn('<div class="selected-product-panel">', markup)
                 self.assertNotIn("Workforce Overview", markup)
@@ -399,7 +405,7 @@ frame.loc[1, "Qentelli ID"] = "MEMBER-123"
         self.assertIn('<div class="selected-product-panel">', markup)
         self.assertIn("CCC Person", markup)
         self.assertLess(
-            markup.index("C&amp;C Leadership"),
+            markup.index("<div class='governance-heading'>C&amp;C Leadership</div>"),
             markup.index('<div class="selected-product-panel">'),
         )
 
@@ -418,7 +424,10 @@ frame.loc[1, "Qentelli ID"] = "MEMBER-123"
         ))
         self.assertTrue(any("Select a portfolio on the left" in item.value for item in self.app.info))
         self.assertEqual(self.app.metric[0].value, "9")
-        self.assertIn("C&amp;C Leadership", self.markdown_text())
+        self.assertIn(
+            "<div class='governance-heading'>Leadership</div>",
+            self.markdown_text(),
+        )
         self.assertNotIn("CCC Person", self.markdown_text())
         self.assertNotIn('<div class="selected-product-panel">', self.markdown_text())
         self.click("team_sidebar_portfolio_C&C")
@@ -469,7 +478,7 @@ frame.loc[1, "Qentelli ID"] = "MEMBER-123"
         self.assertIn("Concourse Shared", markup)
         self.assertNotIn("CCC Shared", markup)
         self.assertLess(
-            markup.index("C&amp;C Leadership"),
+            markup.index("<div class='governance-heading'>Concourse Leadership</div>"),
             markup.index('<div class="selected-product-panel">'),
         )
         self.click("team_sidebar_product_Functional")
@@ -488,7 +497,10 @@ frame.loc[1, "Qentelli ID"] = "MEMBER-123"
         self.assertIn("C360 Person", self.markdown_text())
         self.assertNotIn("Other Person", self.markdown_text())
         self.assertEqual(self.app.metric[0].value, "2")
-        self.assertIn("C&amp;C Leadership", self.markdown_text())
+        self.assertIn(
+            "<div class='governance-heading'>C360 and Other Products Leadership</div>",
+            self.markdown_text(),
+        )
 
         self.click("team_sidebar_portfolio_C&C")
         self.assertNotIn("CCC Person", self.markdown_text())

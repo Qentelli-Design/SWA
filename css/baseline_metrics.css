@@ -1,8 +1,21 @@
         .baseline-header { border-bottom: 1px solid #e1e8ea; margin: 0 0 1.5rem; padding-bottom: 1.35rem; text-align: center; }
+        .st-key-baseline-detail-toolbar { margin-bottom: 0; padding-bottom: 0; }
+        .st-key-baseline-product-picker-intro { border-bottom: 1px solid #e1e8ea; margin-bottom: 1.5rem; padding-bottom: 1.35rem; }
+        .baseline-detail-header { border: 0; margin: 0; padding: 0; }
+        .baseline-product-prompt { border: 0; margin: 0; padding: 0; }
+        .st-key-baseline-product-picker-intro [class*="st-key-baseline-product-option-"] [data-testid="stButton"] button[kind="secondary"] { min-height: 2.4rem; padding: 0.3rem 0.5rem; }
+        .st-key-baseline-product-picker-intro [class*="st-key-baseline-product-option-"] [data-testid="stButton"] button[kind="secondary"] p { font-size: 0.85rem; }
+        .st-key-baseline-portfolio-CCC button:enabled { background: #dff3f1; border: 1px solid #2b8a8e; color: #115e59; font-weight: 700; }
+        .st-key-baseline-portfolio-CCC button:enabled:hover { background: #ccebe7; border-color: #1c6f73; color: #0b4643; }
+        .st-key-baseline-portfolio-C360 button:enabled { background: #e6effc; border: 1px solid #527cb5; color: #274c77; font-weight: 700; }
+        .st-key-baseline-portfolio-C360 button:enabled:hover { background: #d4e4f8; border-color: #3e6397; color: #1d3d64; }
+        .st-key-baseline-portfolio-Concourse button:enabled { background: #fff1d6; border: 1px solid #cf9f43; color: #775313; font-weight: 700; }
+        .st-key-baseline-portfolio-Concourse button:enabled:hover { background: #ffe7b5; border-color: #ae7f2b; color: #5f400e; }
         .baseline-title { color: #17212b; font-size: 1.9rem; font-weight: 800; letter-spacing: 0.05em; margin: 0; }
+        .stMarkdown h1.baseline-title { line-height: 1.2; padding: 0; }
         .baseline-subtitle { color: #65727d; font-size: 0.92rem; font-weight: 600; margin: 0.35rem 0 0; }
-        .baseline-section-heading { color: #17212b; font-size: 1.6rem; font-weight: 750; letter-spacing: 0.06em; margin: 0 0 1rem; text-align: center; text-transform: uppercase; }
-        .baseline-section-heading:not(:first-child) { margin-top: 2.1rem; }
+        .baseline-section-heading { color: #17212b; font-size: 1.6rem; font-weight: 750; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; }
+        .stMarkdown h2.baseline-section-heading { line-height: 1.2; margin: 0.75rem 0 0.65rem; padding: 0; }
 
         .baseline-accent-tick { border-radius: 999px; height: 4px; margin-bottom: 0.7rem; width: 38px; }
 
@@ -16,7 +29,7 @@
         .baseline-mom.negative { background: #fbe5e5; color: #a94343; }
         .baseline-mom.neutral { background: #edf1f2; color: #65727d; }
 
-        [class*="st-key-baseline-chart-"] { background: #ffffff; border: 1px solid #e6ebec; border-radius: 12px; padding: 1rem 1.1rem 0.4rem; }
-        .baseline-chart-title { color: #17212b; font-size: 1rem; font-weight: 700; margin: 0 0 0.35rem; }
+        [class*="st-key-baseline-chart-"] { background: #ffffff; border: 1px solid #e6ebec; border-radius: 12px; padding: 0.7rem 0.8rem 0.2rem; }
+        .baseline-chart-title { color: #17212b; font-size: 0.95rem; font-weight: 700; margin: 0 0 0.35rem; }
         .baseline-chart-meta { align-items: center; display: flex; gap: 0.65rem; margin-bottom: 0.2rem; }
-        .baseline-chart-value { color: #17212b; font-size: 1.4rem; font-weight: 800; }
+        .baseline-chart-value { color: #17212b; font-size: 1.2rem; font-weight: 800; }
