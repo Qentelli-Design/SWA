@@ -17,7 +17,7 @@ def dialog_table_height(row_count: int) -> Literal["content"] | int:
 
 
 @lru_cache(maxsize=16)
-def _read_css(name: str) -> str:
+def _read_css(name: str, _modified_ns: int) -> str:
     return (_STYLE_DIR / name).read_text(encoding="utf-8")
 
 
@@ -30,7 +30,8 @@ def inject_css_rules(css: str) -> None:
 
 
 def inject_css(name: str) -> None:
-    inject_css_rules(_read_css(name))
+    path = _STYLE_DIR / name
+    inject_css_rules(_read_css(name, path.stat().st_mtime_ns))
 
 
 def inject_global_styles() -> None:

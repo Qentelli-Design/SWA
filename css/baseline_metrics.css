@@ -1,0 +1,35 @@
+        .baseline-header { border-bottom: 1px solid #e1e8ea; margin: 0 0 1.5rem; padding-bottom: 1.35rem; text-align: center; }
+        .st-key-baseline-detail-toolbar { margin-bottom: 0; padding-bottom: 0; }
+        .st-key-baseline-product-picker-intro { border-bottom: 1px solid #e1e8ea; margin-bottom: 1.5rem; padding-bottom: 1.35rem; }
+        .baseline-detail-header { border: 0; margin: 0; padding: 0; }
+        .baseline-product-prompt { border: 0; margin: 0; padding: 0; }
+        .st-key-baseline-product-picker-intro [class*="st-key-baseline-product-option-"] [data-testid="stButton"] button[kind="secondary"] { min-height: 2.4rem; padding: 0.3rem 0.5rem; }
+        .st-key-baseline-product-picker-intro [class*="st-key-baseline-product-option-"] [data-testid="stButton"] button[kind="secondary"] p { font-size: 0.85rem; }
+        .st-key-baseline-portfolio-CCC button:enabled { background: #dff3f1; border: 1px solid #2b8a8e; color: #115e59; font-weight: 700; }
+        .st-key-baseline-portfolio-CCC button:enabled:hover { background: #ccebe7; border-color: #1c6f73; color: #0b4643; }
+        .st-key-baseline-portfolio-C360 button:enabled { background: #e6effc; border: 1px solid #527cb5; color: #274c77; font-weight: 700; }
+        .st-key-baseline-portfolio-C360 button:enabled:hover { background: #d4e4f8; border-color: #3e6397; color: #1d3d64; }
+        .st-key-baseline-portfolio-Concourse button:enabled { background: #fff1d6; border: 1px solid #cf9f43; color: #775313; font-weight: 700; }
+        .st-key-baseline-portfolio-Concourse button:enabled:hover { background: #ffe7b5; border-color: #ae7f2b; color: #5f400e; }
+        .baseline-title { color: #17212b; font-size: 1.9rem; font-weight: 800; letter-spacing: 0.05em; margin: 0; }
+        .stMarkdown h1.baseline-title { line-height: 1.2; padding: 0; }
+        .baseline-subtitle { color: #65727d; font-size: 0.92rem; font-weight: 600; margin: 0.35rem 0 0; }
+        .baseline-section-heading { color: #17212b; font-size: 1.6rem; font-weight: 750; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; }
+        .stMarkdown h2.baseline-section-heading { line-height: 1.2; margin: 0.75rem 0 0.65rem; padding: 0; }
+
+        .baseline-accent-tick { border-radius: 999px; height: 4px; margin-bottom: 0.7rem; width: 38px; }
+
+        [class*="st-key-baseline-product-option-"] [data-testid="stButton"] button[kind="secondary"] { background: hsl(var(--baseline-product-hue) 40% 96%); border: 1px solid hsl(var(--baseline-product-hue) 31% 83%); border-left: 4px solid hsl(var(--baseline-product-hue) 34% 57%); border-radius: 8px; box-shadow: 0 1px 2px rgba(23, 33, 43, 0.05); color: #26383d; min-height: 3.6rem; padding: 0.55rem 0.7rem; }
+        [class*="st-key-baseline-product-option-"] [data-testid="stButton"] button[kind="secondary"] p { color: #26383d; font-size: 0.95rem; font-weight: 700; line-height: 1.2; white-space: normal; }
+        [class*="st-key-baseline-product-option-"] [data-testid="stButton"] button[kind="secondary"]:hover { background: hsl(var(--baseline-product-hue) 42% 92%); border-color: hsl(var(--baseline-product-hue) 34% 57%); color: #17212b; }
+        [class*="st-key-baseline-select-"] button p { font-size: 0.95rem; font-weight: 700; line-height: 1.2; white-space: normal; }
+
+        .baseline-mom { border-radius: 999px; display: inline-block; font-size: 0.74rem; font-weight: 700; margin-top: auto; padding: 0.2rem 0.6rem; width: fit-content; }
+        .baseline-mom.positive { background: #e5f3e8; color: #327044; }
+        .baseline-mom.negative { background: #fbe5e5; color: #a94343; }
+        .baseline-mom.neutral { background: #edf1f2; color: #65727d; }
+
+        [class*="st-key-baseline-chart-"] { background: #ffffff; border: 1px solid #e6ebec; border-radius: 12px; padding: 0.7rem 0.8rem 0.2rem; }
+        .baseline-chart-title { color: #17212b; font-size: 0.95rem; font-weight: 700; margin: 0 0 0.35rem; }
+        .baseline-chart-meta { align-items: center; display: flex; gap: 0.65rem; margin-bottom: 0.2rem; }
+        .baseline-chart-value { color: #17212b; font-size: 1.2rem; font-weight: 800; }

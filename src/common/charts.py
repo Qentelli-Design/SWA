@@ -9,7 +9,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-ACTIVITY_CHART_HEIGHT = 260
+ACTIVITY_CHART_HEIGHT = 200
 
 
 def _show_summary_chart(chart: go.Figure, selection_key: str | None) -> str | None:
@@ -120,7 +120,7 @@ def create_activity_line_chart(
     accent: str = "#087f8c",
     height: int = ACTIVITY_CHART_HEIGHT,
 ) -> go.Figure:
-    """One reusable monthly trend line for a single BAU activity.
+    """One reusable monthly trend line for a single activity.
 
     Kept generic (name + months + values in) so any future product sheet with
     the same Activity/month layout can reuse it without duplicating chart code.
@@ -141,11 +141,11 @@ def create_activity_line_chart(
             x=months,
             y=values,
             mode="lines+markers+text",
-            line=dict(color=accent, width=2.5, shape="spline", smoothing=0.3),
-            marker=dict(color=accent, size=9, line=dict(color="#ffffff", width=1.5)),
+            line=dict(color=accent, width=2, shape="spline", smoothing=0.3),
+            marker=dict(color=accent, size=7, line=dict(color="#ffffff", width=1)),
             text=labels,
             textposition="top center",
-            textfont=dict(color="#17212b", size=12, family="DM Sans, Arial, sans-serif"),
+            textfont=dict(color="#17212b", size=10, family="DM Sans, Arial, sans-serif"),
             hovertemplate=f"{escape(activity_name)}<br>%{{x}}: %{{y:,.0f}}<extra></extra>",
             connectgaps=False,
             showlegend=False,
@@ -154,18 +154,18 @@ def create_activity_line_chart(
     )
     figure.update_layout(
         height=height,
-        margin=dict(l=8, r=18, t=34, b=8),
+        margin=dict(l=8, r=12, t=28, b=8),
         showlegend=False,
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         font=dict(family="DM Sans, Arial, sans-serif"),
-        xaxis=dict(showgrid=False, tickfont=dict(size=12, color="#65727d")),
+        xaxis=dict(showgrid=False, tickfont=dict(size=10, color="#65727d")),
         yaxis=dict(
             showgrid=True,
             gridcolor="#eef2f1",
             zeroline=False,
             tickformat=",d",
-            tickfont=dict(size=11, color="#8a9598"),
+            tickfont=dict(size=10, color="#8a9598"),
             range=y_range,
         ),
     )
