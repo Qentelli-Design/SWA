@@ -46,12 +46,13 @@ The dashboard also reads `assets/Qentelli.jpg` and `assets/swa.jpg` when present
 Active Releases provides portfolio selection, total product/release/risk metrics, and product-level release summaries.
 Risk and challenge team charts use a compact responsive layout; selecting a bar opens the team's details.
 
-Baseline Metrics reads `excel/QMO SLA_Baseline_Metrics_CCC.xlsx` for CCC and C360
-(C360 uses the `C360` worksheet), and `excel/QMO_Baseline_Metrics_Concourse.xlsx` for
-Concourse. Portfolio buttons remain visible; selecting one shows only its worksheets. Portfolios
-with a single worksheet open it directly; portfolios with multiple worksheets show a product
-picker. Click the selected portfolio again to return to the portfolio chooser. Monthly activity
-worksheets display trends, while baseline metric worksheets display a table.
+Baseline Metrics reads `excel/QMO SLA_Baseline_Metrics_CCC.xlsx` for CCC and C360 and Other
+Products (the `C360`, `MWP-RPA`, and `AGIS` worksheets), and
+`excel/QMO_Baseline_Metrics_Concourse.xlsx` for Concourse. Portfolio buttons remain visible;
+selecting one shows only its worksheets. Portfolios with a single worksheet open it directly;
+portfolios with multiple worksheets show a product picker. Click the selected portfolio again
+to return to the portfolio chooser. Monthly activity worksheets display trends, while baseline
+metric worksheets display a table.
 Set `CCC_BASELINE_METRICS_FILE_PATH` or `CONCOURSE_BASELINE_METRICS_FILE_PATH` to override these
 workbooks.
 

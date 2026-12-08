@@ -40,6 +40,11 @@ class BaselineMetricsTests(unittest.TestCase):
         c360.append(["C360 Monthly QA Tracker"])
         c360.append(["Category", "April", "May"])
         c360.append(["Test cases authoring", 4, 8])
+        for product in ("MWP-RPA", "AGIS"):
+            sheet = workbook.create_sheet(product)
+            sheet.append([f"{product} Monthly QA Tracker"])
+            sheet.append(["Category", "April", "May"])
+            sheet.append(["Test cases authoring", 2, 5])
         hidden = workbook.create_sheet("Hidden")
         hidden.sheet_state = "hidden"
         empty = workbook.create_sheet("Empty")
@@ -60,7 +65,7 @@ class BaselineMetricsTests(unittest.TestCase):
     def test_product_list_excludes_empty_and_hidden_sheets(self):
         self.assertEqual(
             load_baseline_products(str(self.ccc_path)),
-            ("SWA Vacations", "SLAs", "KPIs", "C360"),
+            ("SWA Vacations", "SLAs", "KPIs", "C360", "MWP-RPA", "AGIS"),
         )
 
     def test_monthly_sheet_uses_month_columns_and_ignores_averages(self):
@@ -95,8 +100,11 @@ render_baseline_metrics({str(self.ccc_path)!r}, {str(self.concourse_path)!r})
             "\n".join(element.value for element in app.markdown),
         )
         self.assertEqual(
-            [app.button(key=f"baseline-portfolio-{name}").label for name in ("CCC", "C360", "Concourse")],
-            ["CCC", "C360", "Concourse"],
+            [
+                app.button(key=f"baseline-portfolio-{name}").label
+                for name in ("CCC", "C360 and Other Products", "Concourse")
+            ],
+            ["CCC", "C360 and Other Products", "Concourse"],
         )
         self.assertFalse(any(
             button.key.startswith("baseline-select-")
@@ -145,7 +153,7 @@ render_baseline_metrics({str(self.ccc_path)!r}, {str(self.concourse_path)!r})
         self.assertFalse(app.exception)
         self.assertIn("Activity Trends", "\n".join(element.value for element in app.markdown))
 
-    def test_c360_portfolio_only_shows_its_worksheet(self):
+    def test_c360_and_other_products_portfolio_shows_its_worksheets(self):
         app = AppTest.from_string(
             f"""
 import sys
@@ -161,19 +169,31 @@ render_baseline_metrics({str(self.ccc_path)!r}, {str(self.concourse_path)!r})
             for button in app.button
         ))
 
-        app.button(key="baseline-portfolio-C360").click().run()
+        app.button(key="baseline-portfolio-C360 and Other Products").click().run()
         self.assertFalse(app.exception)
-        markup = "\n".join(element.value for element in app.markdown)
-        self.assertIn("C360 — C360 BASELINE METRICS", markup)
-        self.assertIn("Activity Trends", markup)
-        self.assertNotIn("Select a product for details", markup)
-        self.assertFalse(any(
-            button.key.startswith("baseline-select-")
-            or button.key == "baseline-all-products"
-            for button in app.button
-        ))
-        self.assertEqual(len(app.get("plotly_chart")), 1)
-        app.button(key="baseline-portfolio-C360").click().run()
+        self.assertEqual(
+            [button.label for button in app.button if button.key.startswith("baseline-select-")],
+            ["C360", "MWP-RPA", "AGIS"],
+        )
+
+        for product in ("C360", "MWP-RPA", "AGIS"):
+            app.button(key=f"baseline-select-{product}").click().run()
+            self.assertFalse(app.exception)
+            markup = "\n".join(element.value for element in app.markdown)
+            self.assertIn(
+                f"{product} — C360 AND OTHER PRODUCTS BASELINE METRICS",
+                markup,
+            )
+            self.assertIn("Activity Trends", markup)
+            self.assertEqual(len(app.get("plotly_chart")), 1)
+            app.button(key="baseline-all-products").click().run()
+            self.assertFalse(app.exception)
+            self.assertEqual(
+                [button.label for button in app.button if button.key.startswith("baseline-select-")],
+                ["C360", "MWP-RPA", "AGIS"],
+            )
+
+        app.button(key="baseline-portfolio-C360 and Other Products").click().run()
         self.assertFalse(app.exception)
         markup = "\n".join(element.value for element in app.markdown)
         self.assertIn("Select a portfolio to view its products", markup)

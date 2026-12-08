@@ -27,7 +27,8 @@ _MONTH_ABBREVIATIONS = (
 _CHART_ACCENTS = ("#087f8c", "#d96c38", "#087f8c", "#d96c38", "#087f8c", "#d96c38", "#087f8c")
 _SELECTED_PORTFOLIO_KEY = "baseline_active_portfolio"
 _SELECTED_PRODUCT_KEY = "baseline_selected_product_sheet"
-_PORTFOLIOS = ("CCC", "C360", "Concourse")
+_C360_PRODUCTS = frozenset({"c360", "mwp-rpa", "agis"})
+_PORTFOLIOS = ("CCC", "C360 and Other Products", "Concourse")
 
 
 def load_baseline_products(file_path: str) -> tuple[str, ...]:
@@ -249,7 +250,7 @@ def _render_product_picker(products: tuple[str, ...]) -> None:
 
 
 def render_baseline_metrics(ccc_file_path: str, concourse_file_path: str) -> None:
-    """Show CCC, C360, and Concourse baseline metrics as portfolio and sheet choices."""
+    """Show CCC, C360 and Other Products, and Concourse baseline metrics."""
     inject_css("baseline_metrics.css")
     portfolio = st.session_state.get(_SELECTED_PORTFOLIO_KEY)
     if portfolio not in _PORTFOLIOS:
@@ -268,14 +269,14 @@ def render_baseline_metrics(ccc_file_path: str, concourse_file_path: str) -> Non
 
     file_path = {
         "CCC": ccc_file_path,
-        "C360": ccc_file_path,
+        "C360 and Other Products": ccc_file_path,
         "Concourse": concourse_file_path,
     }[portfolio]
     products = load_baseline_products(file_path)
-    if portfolio == "C360":
-        products = tuple(product for product in products if product.casefold() == "c360")
+    if portfolio == "C360 and Other Products":
+        products = tuple(product for product in products if product.casefold() in _C360_PRODUCTS)
     elif portfolio == "CCC":
-        products = tuple(product for product in products if product.casefold() != "c360")
+        products = tuple(product for product in products if product.casefold() not in _C360_PRODUCTS)
     if not products:
         st.info(f"No metric sheets were found for {portfolio}.")
         return
