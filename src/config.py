@@ -32,9 +32,13 @@ CCC_RESOURCE_SKILLSET_FILE_PATH = _env_path(
     "CCC_RESOURCE_SKILLSET_FILE_PATH",
     "CCC_Resource_Skillset.xlsx",
 )
-BAU_PERFORMANCE_FILE_PATH = _env_path(
-    "BAU_PERFORMANCE_FILE_PATH",
-    "BAU_Planning_Maintenance_Quantifying_CCC.xlsx",
+CCC_BASELINE_METRICS_FILE_PATH = _env_path(
+    "CCC_BASELINE_METRICS_FILE_PATH",
+    "QMO SLA_Baseline_Metrics_CCC.xlsx",
+)
+CONCOURSE_BASELINE_METRICS_FILE_PATH = _env_path(
+    "CONCOURSE_BASELINE_METRICS_FILE_PATH",
+    "QMO_Baseline_Metrics_Concourse.xlsx",
 )
 BRAND_IMAGE_PATH = Path(
     os.getenv("SWA_BRAND_IMAGE_PATH", str(BASE_DIR / "assets" / "Qentelli.jpg"))

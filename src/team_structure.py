@@ -208,10 +208,19 @@ def _leadership_node_html(node: dict, depth: int = 1) -> str:
     )
 
 
-def render_governance_section(governance: pd.DataFrame) -> None:
+def render_governance_section(
+    governance: pd.DataFrame,
+    selected_group: str | None = None,
+) -> None:
     hierarchy = get_leadership_hierarchy(governance)
+    heading = (
+        f"{escape(selected_group)} Leadership"
+        if selected_group
+        else "Leadership"
+    )
     st.markdown(
-        "<div class='governance-card'><div class='governance-heading'>C&amp;C Leadership</div>"
+        "<div class='governance-card'><div class='governance-heading'>"
+        f"{heading}</div>"
         "<div class='leader-tree'>" + _leadership_node_html(hierarchy) + "</div></div>"
         "<div class='leadership-gap'></div>",
         unsafe_allow_html=True,
@@ -350,7 +359,7 @@ def render_team_structure(file_path: str) -> None:
             st.markdown("<div class='product-divider'></div>", unsafe_allow_html=True)
 
             render_product_summary(frame, selected_group)
-            render_governance_section(get_governance_members(frame))
+            render_governance_section(get_governance_members(frame), selected_group)
             if selected_group not in PORTFOLIO_GROUPS:
                 st.info("Select a portfolio on the left to expand its product teams.")
                 return
