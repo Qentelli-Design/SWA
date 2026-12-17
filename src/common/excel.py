@@ -1,4 +1,4 @@
-"""Database-backed worksheet helpers. Excel writing remains available for exports."""
+"""Workbook loading helpers shared by dashboard sections."""
 
 from __future__ import annotations
 
@@ -8,34 +8,38 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from common.database import database_token, workbook_catalog, read_workbook_sheet, read_raw_baseline
-
 RESOURCE_LIST_SHEET = "Resource List"
 CACHE_TTL = "30m"
 DATA_ERRORS = (FileNotFoundError, ValueError)
 
 
 def require_workbook(file_path: str, message: str) -> Path:
-    """Validate a logical workbook identifier against the database catalog."""
+    """Return an existing workbook path or raise ``FileNotFoundError``."""
     path = Path(file_path).expanduser()
-    workbook_catalog(path)
+    if not path.is_file():
+        raise FileNotFoundError(message.format(path=path))
     return path
 
 
 def workbook_token(path: Path) -> tuple[str, int, int]:
-    """Keep the workbook identifier, but invalidate caches when the DB changes."""
-    _, mtime_ns, size = database_token()
-    return str(path), mtime_ns, size
+    """Cache key that changes when the workbook is replaced or edited."""
+    stat = path.stat()
+    return str(path), stat.st_mtime_ns, stat.st_size
 
 
 def read_excel_frame(path: Path, sheet_name: str | int) -> pd.DataFrame:
-    """Compatibility API: read the equivalent database table, not an Excel file."""
-    return read_workbook_sheet(path, sheet_name)
+    """Read one worksheet and normalize header whitespace. Not cached."""
+    frame = pd.read_excel(path, sheet_name=sheet_name, engine="openpyxl")
+    if not isinstance(frame, pd.DataFrame):
+        raise ValueError(f"Expected a single worksheet, got {type(frame).__name__}.")
+    frame = frame.copy()
+    frame.columns = [str(column).strip() for column in frame.columns]
+    return frame
 
 
 @st.cache_data(show_spinner=False, ttl=CACHE_TTL, max_entries=32)
 def read_excel_sheet(file_path: str, mtime_ns: int, size: int, sheet_name: str | int) -> pd.DataFrame:
-    """Cached worksheet read. The database revision invalidates stale rows."""
+    """Cached worksheet read. ``mtime_ns`` and ``size`` invalidate stale files."""
     del mtime_ns, size
     return read_excel_frame(Path(file_path), sheet_name)
 
@@ -84,7 +88,7 @@ def _clean_activity_value(value: object) -> float | None:
 
 
 def read_activity_table(path: Path, sheet_name: str, activity_label: str = "Activities") -> pd.DataFrame:
-    """Read a month-by-activity table from cataloged raw baseline data.
+    """Read a month-by-activity table from a monthly activity worksheet.
 
     Scans for the header row containing ``activity_label``, then reads the
     activity name plus any adjacent month columns beneath it, stopping at the
@@ -93,7 +97,7 @@ def read_activity_table(path: Path, sheet_name: str, activity_label: str = "Acti
     Reusable across product sheets that follow the same layout (Activities
     column followed by month columns).
     """
-    raw = read_raw_baseline(path, sheet_name)
+    raw = pd.read_excel(path, sheet_name=sheet_name, header=None, engine="openpyxl")
 
     header_row_index: int | None = None
     for index in range(len(raw)):
