@@ -20,7 +20,7 @@ from team_data import (
     get_portfolio_team,
     get_products,
     get_sub_products,
-    load_team_structure_data,
+    load_data,
 )
 
 _SELECTED_PORTFOLIO_KEY = "team_active_portfolio"
@@ -324,9 +324,9 @@ def _render_product_detail(selected_product: str, product_frame: pd.DataFrame) -
     )
 
 
-def render_team_structure(ccc_file_path: str, other_file_path: str) -> None:
+def render_team_structure(file_path: str) -> None:
     inject_css("team.css")
-    frame = load_team_structure_data(ccc_file_path, other_file_path)
+    frame = load_data(file_path)
     selected_group: str | None = st.session_state.setdefault(_SELECTED_PORTFOLIO_KEY, None)
     if selected_group in PORTFOLIO_GROUPS:
         product_team = get_portfolio_team(frame, selected_group)

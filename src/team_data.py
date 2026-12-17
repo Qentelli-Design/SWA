@@ -53,15 +53,6 @@ def load_data(file_path: str) -> pd.DataFrame:
     return _load_team_data(resolved, mtime_ns, size)
 
 
-def load_team_structure_data(ccc_file_path: str, other_file_path: str) -> pd.DataFrame:
-    """Use the CCC workbook only for CCC; retain the existing source for other portfolios."""
-    ccc_frame = load_data(ccc_file_path)
-    other_frame = load_data(other_file_path)
-    ccc_members = ccc_frame.loc[_portfolio_mask(ccc_frame, PORTFOLIO_GROUPS[0])]
-    other_members = other_frame.loc[~_portfolio_mask(other_frame, PORTFOLIO_GROUPS[0])]
-    return pd.concat([ccc_members, other_members], ignore_index=True)
-
-
 @st.cache_data(show_spinner=False, ttl=CACHE_TTL, max_entries=8)
 def _load_team_data(file_path: str, mtime_ns: int, size: int) -> pd.DataFrame:
     del mtime_ns, size

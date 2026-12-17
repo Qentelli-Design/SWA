@@ -3,4 +3,3 @@ pandas
 jinja2
 openpyxl
 plotly
-psycopg2-binary
