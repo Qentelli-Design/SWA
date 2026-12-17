@@ -181,7 +181,6 @@ def _load_skill_categories(file_path: str, mtime_ns: int, size: int) -> dict[str
     return {category: group["Skill"].tolist() for category, group in cat_df.groupby("Category")}
 
 
-@st.cache_data(show_spinner=False, ttl=CACHE_TTL, max_entries=8)
 def _skill_to_category_map(file_path: str | None = None) -> dict[str, str]:
     """Invert the category config into skill_token -> category (first match wins)."""
     mapping: dict[str, str] = {}

@@ -11,6 +11,18 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 APP_TITLE = "SWA Engagement - QMO"
+DATABASE_PATH = Path(
+    os.getenv(
+        "SWA_DATABASE_PATH",
+        str(
+            Path.home()
+            / "OneDrive - Qentelli"
+            / "Documents"
+            / "Database"
+            / "SWA_Dashboard.db"
+        ),
+    )
+).expanduser()
 
 
 def _env_path(env_name: str, default_name: str) -> str:
