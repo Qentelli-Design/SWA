@@ -9,6 +9,7 @@ from pathlib import Path
 import streamlit as st
 
 from common.styles import inject_css
+from common.data_status import render_data_source_status
 from config import APP_TITLE, BRAND_IMAGE_PATH, SWA_IMAGE_PATH
 
 SECTIONS: tuple[str, ...] = (
@@ -126,6 +127,8 @@ def _render_page_header(
             right_logo_path = SWA_IMAGE_PATH if landing else BRAND_IMAGE_PATH
             if right_logo_path.is_file():
                 _render_logo(right_logo_path, 100 if landing else 90)
+
+    render_data_source_status()
 
 
 def render_section_header(selected_section: str) -> None:
