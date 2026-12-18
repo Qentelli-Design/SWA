@@ -13,6 +13,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
 from common.excel import CACHE_TTL, require_workbook, workbook_token
+from common.database import read_quick_links
 from common.styles import inject_css
 from config import CCC_RESOURCES_FILE_PATH
 
@@ -58,34 +59,11 @@ def load_quick_links(file_path: str = CCC_RESOURCES_FILE_PATH) -> list[dict[str,
 @st.cache_data(show_spinner=False, ttl=CACHE_TTL, max_entries=8)
 def _load_quick_links(file_path: str, mtime_ns: int, size: int) -> list[dict[str, str]]:
     del mtime_ns, size
-    workbook = load_workbook(file_path, read_only=False, data_only=False)
-    try:
-        sheet = _find_links_sheet(workbook)
-        name_column, link_column = _column_indexes(sheet)
-        links: list[dict[str, str]] = []
-        for row in sheet.iter_rows(min_row=2):
-            name_value = row[name_column].value
-            link_cell = row[link_column]
-            link_name_value = link_cell.value
-            url_value = link_cell.hyperlink.target if link_cell.hyperlink else link_name_value
-            if name_value is None and url_value is None:
-                continue
-
-            name = str(name_value or "").strip()
-            link_name = str(link_name_value or "").strip()
-            url = str(url_value or "").strip()
-            if not name or not url:
-                continue
-            if not link_name:
-                link_name = name
-
-            if not _is_http_url(url):
-                raise ValueError(f"Quick link '{name}' must have a valid HTTP or HTTPS destination.")
-            links.append({"name": name, "link_name": link_name, "url": url})
-
-        return links
-    finally:
-        workbook.close()
+    links = read_quick_links(file_path, SHEET_NAME)
+    for link in links:
+        if not _is_http_url(link["url"]):
+            raise ValueError(f"Quick link '{link['name']}' must have a valid HTTP or HTTPS destination.")
+    return links
 
 
 def add_quick_link(file_path: str, name: str, link_name: str, url: str) -> bool:
@@ -179,9 +157,9 @@ def render_quick_links(file_path: str = CCC_RESOURCES_FILE_PATH) -> None:
         with add_tab:
             editing_enabled = bool(os.getenv("SWA_LINK_EDIT_WORKBOOK"))
             if not editing_enabled:
-                st.info("Add links in the SharePoint source workbook. Update the dashboard workbook copy to publish the links.")
+                st.info("Add links in the SharePoint source workbook. They appear after the next successful data pipeline run.")
             else:
-                st.caption("Saves to the configured source workbook; publish the updated workbook to refresh the dashboard.")
+                st.caption("Saves to the configured source workbook; changes appear after the next successful pipeline run.")
             with st.container(key="quick-links-form"):
                 with st.form("add_quick_link", clear_on_submit=True):
                     name_column, label_column = st.columns(2)
@@ -202,6 +180,6 @@ def render_quick_links(file_path: str = CCC_RESOURCES_FILE_PATH) -> None:
                     st.error(str(error))
                 else:
                     if added:
-                        st.session_state[_QUICK_LINK_FEEDBACK_KEY] = "Quick link saved to the source workbook. Publish the updated workbook to refresh the dashboard."
+                        st.session_state[_QUICK_LINK_FEEDBACK_KEY] = "Quick link saved to the source workbook. It will appear after the next successful pipeline run."
                         st.rerun()
                     st.info("That quick link is already in the workbook.")

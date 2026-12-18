@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-from openpyxl import load_workbook
 
 from common.charts import create_activity_line_chart
+from common.database import baseline_sheets, read_baseline_frame
 from common.excel import require_workbook, workbook_token
 from common.styles import inject_css, inject_css_rules
 
@@ -33,18 +33,7 @@ _PORTFOLIOS = ("CCC", "C360 and Other Products", "Concourse")
 
 def load_baseline_products(file_path: str) -> tuple[str, ...]:
     """List non-empty, visible worksheets in a portfolio workbook."""
-    path = require_workbook(file_path, "Baseline metrics workbook not found: {path}")
-    workbook = load_workbook(path, read_only=True, data_only=True)
-    try:
-        products = []
-        for sheet in workbook.worksheets:
-            if sheet.sheet_state != "visible":
-                continue
-            if any(value is not None for row in sheet.iter_rows(values_only=True) for value in row):
-                products.append(sheet.title)
-        return tuple(products)
-    finally:
-        workbook.close()
+    return baseline_sheets(file_path)
 
 
 def load_baseline_data(file_path: str, product_sheet: str) -> pd.DataFrame:
@@ -66,21 +55,7 @@ def _read_baseline_data_cached(
     file_path: str, mtime_ns: int, size: int, product_sheet: str
 ) -> tuple[pd.DataFrame, tuple[str, ...]]:
     del mtime_ns, size
-    raw = pd.read_excel(file_path, sheet_name=product_sheet, header=None, engine="openpyxl")
-    header_row = None
-    for row_index, row in raw.iterrows():
-        labels = {str(value).strip().casefold() for value in row if pd.notna(value)}
-        if labels & _ACTIVITY_HEADERS or "sla metric" in labels or "kpi name" in labels:
-            header_row = row_index
-            break
-    if header_row is None:
-        raise ValueError(f"Could not find a metrics table header in sheet '{product_sheet}'.")
-
-    frame = pd.read_excel(
-        file_path, sheet_name=product_sheet, header=header_row, engine="openpyxl"
-    )
-    frame = frame.dropna(axis=0, how="all").dropna(axis=1, how="all").copy()
-    frame.columns = [str(column).strip() for column in frame.columns]
+    frame = read_baseline_frame(file_path, product_sheet)
 
     activity_column = next(
         (column for column in frame.columns if column.casefold() in _ACTIVITY_HEADERS),

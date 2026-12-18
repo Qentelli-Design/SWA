@@ -1,11 +1,15 @@
-"""Load billability data from the CCC Resources workbook."""
+"""Load billability data from the SQLite database."""
 
 from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
 
-from common.excel import CACHE_TTL, require_workbook, workbook_token, read_resource_list
+from common.database import read_table, database_token
+
+CACHE_TTL = "30m"
+
+BILLABILITY_TABLE = "ccc_resources_resource_list"
 
 
 def build_billability_summary(
@@ -13,9 +17,10 @@ def build_billability_summary(
     group_by: str = "Billability"
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
 
-    del group_by
-    path = require_workbook(file_path, "Resources workbook not found: {path}")
-    return _billability_summary(*workbook_token(path))
+    # Retained for compatibility with existing dashboard calls.
+    del file_path, group_by
+
+    return _billability_summary(*database_token())
 
 
 @st.cache_data(
@@ -24,13 +29,15 @@ def build_billability_summary(
     max_entries=8
 )
 def _billability_summary(
-    file_path: str,
+    db_path: str,
     mtime_ns: int,
     size: int
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
 
-    del mtime_ns, size
-    frame = read_resource_list(file_path)
+    del db_path, mtime_ns, size
+
+    # Read data directly from SQLite.
+    frame = read_table(BILLABILITY_TABLE)
 
     # Normalize column names.
     frame.columns = [
@@ -52,7 +59,7 @@ def _billability_summary(
 
     if missing:
         raise ValueError(
-            f"Missing Resource List columns: {', '.join(missing)}"
+            f"Missing database columns: {', '.join(missing)}"
         )
 
     details = frame[required].copy()
