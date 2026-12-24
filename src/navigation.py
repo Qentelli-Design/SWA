@@ -9,7 +9,6 @@ from pathlib import Path
 import streamlit as st
 
 from common.styles import inject_css
-from common.data_status import render_data_source_status
 from config import APP_TITLE, BRAND_IMAGE_PATH, SWA_IMAGE_PATH
 
 SECTIONS: tuple[str, ...] = (
@@ -26,7 +25,12 @@ SECTIONS: tuple[str, ...] = (
 
 _SECTION_STATE = "dashboard_section"
 DELIVERY_VIEW_STATE = "project_delivery_view"
-_IMAGE_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
+
+_IMAGE_MIME = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+}
 
 
 @lru_cache(maxsize=4)
@@ -37,7 +41,6 @@ def _image_data_uri(path: str) -> str:
 
 
 def _render_logo(path: Path, width: int) -> None:
-    """Plain <img> instead of st.image, which adds a fullscreen toolbar that blanks the page."""
     st.markdown(
         f'<img class="brand-logo" src="{_image_data_uri(str(path))}" width="{width}" alt="">',
         unsafe_allow_html=True,
@@ -59,7 +62,12 @@ def current_section() -> str | None:
     return section if isinstance(section, str) else None
 
 
-_NAV_ROWS: tuple[tuple[str, ...], ...] = (SECTIONS[:1], SECTIONS[1:5], SECTIONS[5:])
+_NAV_ROWS: tuple[tuple[str, ...], ...] = (
+    SECTIONS[:1],
+    SECTIONS[1:5],
+    SECTIONS[5:],
+)
+
 _SECTION_ICONS = {
     "Project Delivery Status": ":material/rocket_launch:",
     "Baseline Metrics": ":material/trending_up:",
@@ -76,15 +84,27 @@ _SECTION_ICONS = {
 def render_landing() -> None:
     inject_css("landing.css")
     _render_page_header(APP_TITLE, "home", landing=True)
+
     with st.container(key="navigation-grid"):
         for row_index, row_sections in enumerate(_NAV_ROWS):
             if row_index:
                 st.space(10)
+
             with st.container(key=f"nav-group-{row_index}"):
-                grid_columns = st.columns(3 if row_index == 0 else max(4, len(row_sections)))
-                row_columns = grid_columns[1:2] if row_index == 0 else grid_columns[: len(row_sections)]
+                grid_columns = st.columns(
+                    3 if row_index == 0 else max(4, len(row_sections))
+                )
+
+                row_columns = (
+                    grid_columns[1:2]
+                    if row_index == 0
+                    else grid_columns[:len(row_sections)]
+                )
+
                 for column, section in zip(row_columns, row_sections):
-                    with column, st.container(key=f"navigation-item-{SECTIONS.index(section)}"):
+                    with column, st.container(
+                        key=f"navigation-item-{SECTIONS.index(section)}"
+                    ):
                         st.button(
                             section,
                             key=f"navigation_{section}",
@@ -100,12 +120,15 @@ def _render_page_header(
     section_key: str,
     landing: bool = False,
 ) -> None:
+
     with st.container(key=f"section-heading-{section_key}"):
+
         home_column, title_column, logo_column = st.columns(
             [1.3, 4, 1.3],
             vertical_alignment="center",
             wrap=False,
         )
+
         if landing:
             with home_column:
                 if BRAND_IMAGE_PATH.is_file():
@@ -121,14 +144,17 @@ def _render_page_header(
                     on_click=select_section,
                     args=(None,),
                 )
+
         with title_column:
             st.title(title)
+
         with logo_column:
-            right_logo_path = SWA_IMAGE_PATH if landing else BRAND_IMAGE_PATH
+            right_logo_path = (
+                SWA_IMAGE_PATH if landing else BRAND_IMAGE_PATH
+            )
+
             if right_logo_path.is_file():
                 _render_logo(right_logo_path, 100 if landing else 90)
-
-    render_data_source_status()
 
 
 def render_section_header(selected_section: str) -> None:
